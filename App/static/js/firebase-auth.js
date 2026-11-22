@@ -17,64 +17,129 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
 
 const googleProvider = (typeof firebase !== 'undefined') ? new firebase.auth.GoogleAuthProvider() : null;
 
-// Helper to detect iOS or in-app webviews (Telegram, Messenger, Instagram, etc.)
-function isMobileOrInApp() {
+/**
+ * Detect TRUE in-app browsers where popups NEVER work.
+ * Regular mobile Safari and Chrome DO support popups from user gestures.
+ */
+function isInAppBrowser() {
     const ua = navigator.userAgent || navigator.vendor || window.opera;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-    const isInApp = /Telegram|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-    return isIOS || isInApp || isMobile;
+    return /FBAN|FBAV|Instagram|Telegram|Line\/|WhatsApp|Snapchat|Twitter|MicroMessenger|DuckDuckGo/i.test(ua);
 }
 
 let isProcessingAuth = false;
 
 /**
- * Show a sleek full-screen loading overlay on mobile so user never experiences silent delay
+ * Show inline loading state on the Google button (clean, no overlay)
  */
-function showFullScreenAuthLoader(text = "Connecting to Google...") {
-    let overlay = document.getElementById('authFullScreenLoader');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'authFullScreenLoader';
-        overlay.style.cssText = `
+function showButtonLoading(btn, text) {
+    if (!btn) return;
+    btn.disabled = true;
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status"></span>${text}`;
+}
+
+function resetButton(btn) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.innerHTML = btn.dataset.originalHtml || '<i class="bi bi-google text-danger me-2"></i>Continue with Google';
+}
+
+/**
+ * Show a minimal top-bar progress indicator for redirect returns
+ * (much cleaner than a full-screen dark overlay)
+ */
+function showRedirectProgress() {
+    let bar = document.getElementById('authProgressBar');
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'authProgressBar';
+        bar.style.cssText = `
             position: fixed;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
             z-index: 999999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-family: system-ui, -apple-system, sans-serif;
-            text-align: center;
-            padding: 20px;
+            animation: authProgress 2s ease-in-out infinite;
         `;
-        overlay.innerHTML = `
-            <div class="spinner-border text-primary" role="status" style="width: 3.2rem; height: 3.2rem; border-width: 0.25em;"></div>
-            <h5 id="authLoaderTitle" style="margin-top: 1.5rem; font-weight: 700; font-size: 1.25rem;">${text}</h5>
-            <p id="authLoaderSubtitle" style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-top: 0.5rem; max-width: 320px;">
-                Setting up your profile and signing in. Please wait a moment...
-            </p>
+        // Add animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes authProgress {
+                0% { transform: translateX(-100%); }
+                50% { transform: translateX(0%); }
+                100% { transform: translateX(100%); }
+            }
         `;
-        document.body.appendChild(overlay);
-    } else {
-        const titleEl = document.getElementById('authLoaderTitle');
-        if (titleEl) titleEl.textContent = text;
-        overlay.style.display = 'flex';
+        document.head.appendChild(style);
+        document.body.appendChild(bar);
     }
+    bar.style.display = 'block';
+
+    // Also show a small centered card so user knows what's happening
+    let card = document.getElementById('authStatusCard');
+    if (!card) {
+        card = document.createElement('div');
+        card.id = 'authStatusCard';
+        card.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 16px;
+            padding: 32px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            z-index: 999998;
+            text-align: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 320px;
+            width: 90%;
+        `;
+        card.innerHTML = `
+            <div style="margin-bottom: 16px;">
+                <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#6366f1" stroke-width="3" stroke-dasharray="90 150" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" values="0 24 24;360 24 24" dur="1s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h6 style="margin: 0 0 8px; font-weight: 600; color: #1e293b; font-size: 1.05rem;">Signing you in...</h6>
+            <p style="margin: 0; color: #64748b; font-size: 0.85rem;">Completing Google authentication</p>
+        `;
+        document.body.appendChild(card);
+    }
+    card.style.display = 'block';
+
+    // Add a semi-transparent backdrop
+    let backdrop = document.getElementById('authBackdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'authBackdrop';
+        backdrop.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 999997;
+        `;
+        document.body.appendChild(backdrop);
+    }
+    backdrop.style.display = 'block';
 }
 
-function hideFullScreenAuthLoader() {
-    const overlay = document.getElementById('authFullScreenLoader');
-    if (overlay) {
-        overlay.style.display = 'none';
-    }
+function hideRedirectProgress() {
+    const bar = document.getElementById('authProgressBar');
+    const card = document.getElementById('authStatusCard');
+    const backdrop = document.getElementById('authBackdrop');
+    if (bar) bar.style.display = 'none';
+    if (card) card.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
 }
 
 /**
@@ -84,13 +149,7 @@ async function sendFirebaseUserToBackend(user) {
     if (isProcessingAuth) return;
     isProcessingAuth = true;
 
-    showFullScreenAuthLoader("Signing you in...");
-
-    const googleBtn = document.getElementById('googleLoginBtn') || document.querySelector('.google-login-btn');
-    if (googleBtn) {
-        googleBtn.disabled = true;
-        googleBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing in...';
-    }
+    showRedirectProgress();
 
     try {
         const idToken = await user.getIdToken(false);
@@ -99,9 +158,7 @@ async function sendFirebaseUserToBackend(user) {
 
         const response = await fetch('/auth/firebase-login', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: user.email,
                 displayName: user.displayName || user.email.split('@')[0],
@@ -115,33 +172,26 @@ async function sendFirebaseUserToBackend(user) {
 
         if (data.success) {
             sessionStorage.removeItem('pending_google_login');
-            // Use location.replace for instant redirect without dirtying back history on iOS
             window.location.replace(data.redirect_url || '/account');
         } else {
             sessionStorage.removeItem('pending_google_login');
-            hideFullScreenAuthLoader();
+            hideRedirectProgress();
             showAuthAlert(data.message || 'Authentication error from server.', 'danger');
-            if (googleBtn) {
-                googleBtn.disabled = false;
-                googleBtn.innerHTML = '<i class="bi bi-google text-danger me-2"></i>Continue with Google';
-            }
             isProcessingAuth = false;
         }
     } catch (err) {
         sessionStorage.removeItem('pending_google_login');
-        hideFullScreenAuthLoader();
+        hideRedirectProgress();
         console.error('Backend Auth Sync Error:', err);
         showAuthAlert('Failed to connect with application server. Please try again.', 'danger');
-        if (googleBtn) {
-            googleBtn.disabled = false;
-            googleBtn.innerHTML = '<i class="bi bi-google text-danger me-2"></i>Continue with Google';
-        }
         isProcessingAuth = false;
     }
 }
 
 /**
- * Handle Google Sign-In with automatic fallback to redirect for mobile & iOS
+ * Handle Google Sign-In:
+ *   - In-app browsers (Telegram, FB, etc.): go straight to redirect (popup will never work)
+ *   - All other browsers (desktop + mobile Safari/Chrome): try popup first, fall back to redirect
  */
 async function handleFirebaseGoogleLogin() {
     if (typeof firebase === 'undefined' || !firebase.auth) {
@@ -150,39 +200,40 @@ async function handleFirebaseGoogleLogin() {
     }
 
     const googleBtn = document.getElementById('googleLoginBtn') || document.querySelector('.google-login-btn');
-    const originalBtnHtml = googleBtn ? googleBtn.innerHTML : '';
 
     try {
-        if (googleBtn) {
-            googleBtn.disabled = true;
-            googleBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Connecting to Google...';
-        }
+        showButtonLoading(googleBtn, 'Connecting...');
 
-        // If user is already authenticated in Firebase, directly log them into backend
+        // If user is already authenticated in Firebase
         if (firebase.auth().currentUser) {
             await sendFirebaseUserToBackend(firebase.auth().currentUser);
             return;
         }
 
-        // Mobile & iOS Safari: Use redirect flow with pending flag
-        if (isMobileOrInApp()) {
-            showFullScreenAuthLoader("Redirecting to Google...");
+        // ONLY for true in-app browsers: skip popup entirely, go to redirect
+        if (isInAppBrowser()) {
+            console.log('[Auth] In-app browser detected, using redirect flow');
             sessionStorage.setItem('pending_google_login', 'true');
+            showRedirectProgress();
             await firebase.auth().signInWithRedirect(googleProvider);
             return;
         }
 
-        // Desktop: Try popup first
+        // ALL other browsers (desktop, mobile Safari, mobile Chrome): try popup FIRST
+        // Popups work fine on mobile when triggered by a direct user gesture (button click)
         try {
+            console.log('[Auth] Trying popup sign-in...');
             const result = await firebase.auth().signInWithPopup(googleProvider);
             if (result && result.user) {
                 await sendFirebaseUserToBackend(result.user);
             }
         } catch (popupError) {
-            if (popupError.code === 'auth/popup-blocked' || popupError.code === 'auth/cancelled-popup-request') {
-                console.log('Popup blocked. Falling back to signInWithRedirect...');
-                showFullScreenAuthLoader("Redirecting to Google...");
+            // If popup is blocked or cancelled, fall back to redirect
+            if (popupError.code === 'auth/popup-blocked' ||
+                popupError.code === 'auth/cancelled-popup-request') {
+                console.log('[Auth] Popup blocked, falling back to redirect...');
                 sessionStorage.setItem('pending_google_login', 'true');
+                showRedirectProgress();
                 await firebase.auth().signInWithRedirect(googleProvider);
                 return;
             }
@@ -192,11 +243,8 @@ async function handleFirebaseGoogleLogin() {
     } catch (error) {
         console.error('Firebase Google Sign-In Error:', error);
         sessionStorage.removeItem('pending_google_login');
-        hideFullScreenAuthLoader();
-        if (googleBtn) {
-            googleBtn.disabled = false;
-            googleBtn.innerHTML = originalBtnHtml;
-        }
+        hideRedirectProgress();
+        resetButton(googleBtn);
         handleAuthError(error);
     }
 }
@@ -205,27 +253,31 @@ async function handleFirebaseGoogleLogin() {
  * Centralized error handler with user-friendly instructions
  */
 function handleAuthError(error) {
-    hideFullScreenAuthLoader();
-    if (error.code === 'auth/popup-closed-by-user') {
-        return;
-    }
+    hideRedirectProgress();
+    if (error.code === 'auth/popup-closed-by-user') return;
 
     if (error.code === 'auth/unauthorized-domain') {
         const host = window.location.hostname;
-        showAuthAlert(`<b>Domain unauthorized in Firebase:</b> <code>${host}</code><br><br>👉 Go to <b>Firebase Console > Authentication > Settings > Authorized domains</b>, click <b>Add domain</b>, and add: <code>${host}</code>`, 'warning');
+        showAuthAlert(
+            `<b>Domain not authorized:</b> <code>${host}</code><br><br>` +
+            `👉 Go to <b>Firebase Console > Authentication > Settings > Authorized domains</b>, ` +
+            `click <b>Add domain</b>, and add: <code>${host}</code>`, 'warning'
+        );
     } else if (error.code === 'auth/popup-blocked') {
-        showAuthAlert('Popup was blocked by your mobile browser. Switching to redirect sign-in...', 'info');
+        // Auto-fallback: don't just show error, actually redirect
+        showAuthAlert('Popup blocked. Redirecting to Google sign-in...', 'info');
         sessionStorage.setItem('pending_google_login', 'true');
+        showRedirectProgress();
         firebase.auth().signInWithRedirect(googleProvider);
     } else if (error.code === 'auth/operation-not-allowed') {
-        showAuthAlert('Google Sign-in is not enabled in Firebase Console. Go to Authentication > Sign-in method > Google, and click Enable.', 'warning');
+        showAuthAlert('Google Sign-in is not enabled. Go to Firebase Console > Authentication > Sign-in method > Google, and click Enable.', 'warning');
     } else {
         showAuthAlert(error.message || 'Failed to sign in with Google.', 'danger');
     }
 }
 
 /**
- * Display alert messages dynamically on the page
+ * Display alert messages on the page
  */
 function showAuthAlert(message, type = 'danger') {
     let alertDiv = document.getElementById('firebaseErrorAlert');
@@ -247,19 +299,17 @@ function showAuthAlert(message, type = 'danger') {
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     `;
     alertDiv.style.display = 'block';
-
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Check for redirect result on page load (essential for mobile & iOS)
+// ─── Page Load: Handle redirect returns ───────────────────────────────
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof firebase !== 'undefined' && firebase.auth) {
         const isPending = sessionStorage.getItem('pending_google_login') === 'true';
 
-        // If returning from Google redirect on iOS/mobile, immediately show full-screen overlay
-        // so the user never sees a delay or wonder why the page loaded
+        // Show clean loading UI while processing redirect result
         if (isPending) {
-            showFullScreenAuthLoader("Completing Google Sign-In...");
+            showRedirectProgress();
         }
 
         // 1. Process getRedirectResult
@@ -267,6 +317,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result && result.user) {
                 await sendFirebaseUserToBackend(result.user);
             } else if (isPending) {
+                // iOS Safari ITP may lose redirect result — check currentUser as fallback
                 const currentUser = firebase.auth().currentUser;
                 if (currentUser) {
                     await sendFirebaseUserToBackend(currentUser);
@@ -275,18 +326,30 @@ document.addEventListener('DOMContentLoaded', function() {
         }).catch((error) => {
             console.error('Redirect Sign-in Error:', error);
             sessionStorage.removeItem('pending_google_login');
-            hideFullScreenAuthLoader();
+            hideRedirectProgress();
             handleAuthError(error);
         });
 
-        // 2. Also listen to onAuthStateChanged (fastest fallback for iOS Safari)
+        // 2. onAuthStateChanged — fastest fallback for iOS Safari ITP
         firebase.auth().onAuthStateChanged(async (user) => {
             if (user && sessionStorage.getItem('pending_google_login') === 'true') {
                 await sendFirebaseUserToBackend(user);
             }
         });
+
+        // 3. Timeout: if redirect takes > 15 seconds, something went wrong
+        if (isPending) {
+            setTimeout(() => {
+                if (sessionStorage.getItem('pending_google_login') === 'true' && !isProcessingAuth) {
+                    sessionStorage.removeItem('pending_google_login');
+                    hideRedirectProgress();
+                    showAuthAlert('Sign-in is taking too long. Please try again.', 'warning');
+                }
+            }, 15000);
+        }
     }
 
+    // Bind Google sign-in buttons
     const googleBtns = document.querySelectorAll('.google-login-btn, #googleLoginBtn, a[href*="google_login"]');
     googleBtns.forEach(btn => {
         btn.addEventListener('click', function(e) {

@@ -1,5 +1,15 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/pages/login.html" }
+    { "source": "/", "destination": "/pages/login.html" },
+    { "source": "/login", "destination": "/pages/login.html" },
+    { "source": "/register", "destination": "/pages/register.html" },
+    { "source": "/account", "destination": "/pages/account.html" },
+    { "source": "/dashboard", "destination": "/pages/dashboard.html" },
+    { "source": "/assessment", "destination": "/pages/assessment.html" },
+    { "source": "/manage-facts", "destination": "/pages/manage_facts.html" },
+    { "source": "/manage-rules", "destination": "/pages/manage_rules.html" },
+    { "source": "/questionnaires", "destination": "/pages/questionnaires.html" },
+    { "source": "/all-employees", "destination": "/pages/all_employees.html" },
+    { "source": "/user-activities", "destination": "/pages/user_activities.html" }
   ]
 }

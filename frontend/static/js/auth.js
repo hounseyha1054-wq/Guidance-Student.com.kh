@@ -329,7 +329,7 @@ function saveResult() {
         if (data.success) {
             alert('Assessment result saved successfully!');
             setTimeout(() => {
-                window.location.href = 'dashboard.html';
+                window.location.href = '/dashboard';
             }, 1000);
         } else {
             alert('Error saving assessment: ' + data.error);

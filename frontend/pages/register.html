@@ -104,7 +104,7 @@
 
             <div class="text-center">
                 <span data-i18n="reg_already_have">Already have an account?</span>
-                <a href="login.html" class="text-primary fw-semibold ms-1" data-i18n="reg_signin">Sign In</a>
+                <a href="/login" class="text-primary fw-semibold ms-1" data-i18n="reg_signin">Sign In</a>
             </div>
         </div>
     </div>
@@ -162,7 +162,7 @@
             const data = await res.json();
             if (data.success) {
                 showAlert('Registration successful! Redirecting to login...', 'success');
-                setTimeout(() => window.location.href = 'login.html', 1500);
+                setTimeout(() => window.location.href = '/login', 1500);
             } else {
                 showAlert(data.message || 'Registration failed.');
                 btn.innerHTML = orig; btn.disabled = false;

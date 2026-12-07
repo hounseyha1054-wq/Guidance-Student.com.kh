@@ -6,7 +6,7 @@
 // Change this to your deployed backend URL in production
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5000'
-    : 'https://student-guidance-api.onrender.com'; // ← replace with your actual Render URL
+    : 'https://YOUR-BACKEND-NAME.onrender.com'; // ← replace with your actual Render URL
 
 /**
  * Wrapper around fetch that:
@@ -32,7 +32,7 @@ async function apiFetch(path, options = {}) {
     if (response.status === 401) {
         const data = await response.json().catch(() => ({}));
         if (data.redirect) {
-            window.location.href = data.redirect + '.html';
+            window.location.href = '/login';
         }
         throw new Error(data.error || 'Unauthorized');
     }
@@ -60,15 +60,15 @@ async function checkAuth() {
 async function requireAuth(role) {
     const auth = await checkAuth();
     if (!auth || !auth.authenticated) {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return null;
     }
     if (role === 'admin' && (!auth.user || !auth.user.is_admin)) {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return null;
     }
     if (role === 'teacher' && auth.type !== 'teacher') {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return null;
     }
     return auth;
@@ -81,5 +81,5 @@ async function logout() {
     try {
         await apiFetch('/api/logout', { method: 'POST' });
     } catch (e) { /* ignore */ }
-    window.location.href = 'login.html';
+    window.location.href = '/login';
 }

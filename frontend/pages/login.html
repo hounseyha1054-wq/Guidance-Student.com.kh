@@ -117,7 +117,7 @@
 
             <div class="text-center mt-2">
                 <span data-i18n="text_no_account">Don't have an account?</span>
-                <a href="register.html" class="text-primary fw-semibold ms-1" data-i18n="link_register">Register here</a>
+                <a href="/register" class="text-primary fw-semibold ms-1" data-i18n="link_register">Register here</a>
             </div>
         </div>
     </div>
@@ -135,9 +135,9 @@
     // Redirect if already logged in
     checkAuth().then(auth => {
         if (auth && auth.authenticated) {
-            if (auth.type === 'teacher') { window.location.href = 'teacher_dashboard.html'; return; }
-            if (auth.user && auth.user.is_admin) { window.location.href = 'dashboard.html'; return; }
-            window.location.href = 'account.html';
+            if (auth.type === 'teacher') { window.location.href = '/teacher-dashboard'; return; }
+            if (auth.user && auth.user.is_admin) { window.location.href = '/dashboard'; return; }
+            window.location.href = '/account';
         }
     });
 
@@ -198,9 +198,9 @@
             const data = await res.json();
 
             if (data.success) {
-                if (data.redirect === 'dashboard') { window.location.href = 'dashboard.html'; }
-                else if (data.redirect === 'teacher_dashboard') { window.location.href = 'teacher_dashboard.html'; }
-                else { window.location.href = 'account.html'; }
+                if (data.redirect === 'dashboard') { window.location.href = '/dashboard'; }
+                else if (data.redirect === 'teacher_dashboard') { window.location.href = '/teacher-dashboard'; }
+                else { window.location.href = '/account'; }
             } else {
                 showAlert(data.message || 'Login failed.');
                 btn.innerHTML = originalHTML;

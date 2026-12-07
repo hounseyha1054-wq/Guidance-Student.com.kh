@@ -26,13 +26,34 @@ def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or 'dev_secret_career_guidance_2026_key'
 
-    # Allow frontend origin (configure via FRONTEND_URL env var or default to localhost:5500)
-    frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:5500')
+    # Cross-origin cookie settings (required for Vercel → Render)
+    is_production = os.getenv('DATABASE_URL') is not None
+    app.config['SESSION_COOKIE_SAMESITE'] = 'None' if is_production else 'Lax'
+    app.config['SESSION_COOKIE_SECURE'] = True if is_production else False
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+
+    # Build allowed origins list from environment
+    allowed_origins = [
+        'http://localhost:5500',
+        'http://127.0.0.1:5500',
+        'http://localhost:3000',
+    ]
+    # Add any extra origins from env (comma-separated supported)
+    frontend_url = os.getenv('FRONTEND_URL', '')
+    for url in frontend_url.split(','):
+        url = url.strip()
+        if url and url not in allowed_origins:
+            allowed_origins.append(url)
+
+    print(f"--> CORS allowed origins: {allowed_origins}")
+
     CORS(app,
-         origins=[frontend_url, 'http://127.0.0.1:5500', 'http://localhost:5500'],
+         origins=allowed_origins,
          supports_credentials=True,
-         allow_headers=['Content-Type', 'Authorization'],
-         methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
+         allow_headers=['Content-Type', 'Authorization', 'X-Requested-With'],
+         methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+         expose_headers=['Content-Type'],
+         max_age=600)
 
     # Ensure Flask instance folder exists
     os.makedirs(app.instance_path, exist_ok=True)

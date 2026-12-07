@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Students - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../static/css/theme.css">
+    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="dashboard.html" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span data-i18n="brand_name">CareerCompass</span></a>
+        <div class="d-flex align-items-center gap-2">
+            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
+            <a href="dashboard.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i>Back</a>
+        </div>
+    </div>
+</nav>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><span data-i18n="nav_enrolled_students">Enrolled Students</span></h3>
+        <input type="text" class="form-control w-auto" id="searchInput" placeholder="Search..." oninput="filterStudents(this.value)" style="min-width:200px;">
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr>
+                    <th data-i18n="col_student">Student</th>
+                    <th data-i18n="col_status">Status</th>
+                    <th data-i18n="col_career">Career Recommendation</th>
+                    <th data-i18n="col_confidence">Confidence</th>
+                    <th data-i18n="col_actions">Actions</th>
+                </tr></thead>
+                <tbody id="studentsBody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/js/api.js"></script>
+<script src="../static/js/theme-lang.js"></script>
+<script>
+let allStudents = [];
+requireAuth('admin');
+loadStudents();
+
+async function loadStudents() {
+    try {
+        const res = await apiFetch('/api/admin/users');
+        allStudents = await res.json();
+        renderStudents(allStudents);
+    } catch(e) {}
+}
+
+function renderStudents(students) {
+    const tbody = document.getElementById('studentsBody');
+    if (!students.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No students found.</td></tr>'; return; }
+    tbody.innerHTML = students.map(u => `
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=36" class="rounded-circle" width="36" height="36">
+                    <div><div class="fw-semibold">${u.username}</div><div class="text-muted small">${u.email}</div></div>
+                </div>
+            </td>
+            <td><span class="badge ${u.assessment_completed ? 'bg-success' : 'bg-warning text-dark'} rounded-pill">${u.assessment_completed ? 'Completed' : 'Pending'}</span></td>
+            <td>${u.recommended_career || '-'}</td>
+            <td>${u.confidence_score ? u.confidence_score + '%' : '-'}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="user_activities.html?id=${u.id}" class="btn btn-sm btn-outline-primary rounded-pill px-2"><i class="bi bi-eye"></i></a>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteStudent(${u.id},'${u.username}')"><i class="bi bi-trash"></i></button>
+                </div>
+            </td>
+        </tr>`).join('');
+}
+
+function filterStudents(term) {
+    renderStudents(allStudents.filter(u => u.username.toLowerCase().includes(term.toLowerCase()) || u.email.toLowerCase().includes(term.toLowerCase())));
+}
+
+async function deleteStudent(userId, username) {
+    if (!confirm(`Delete student "${username}"? All data will be removed.`)) return;
+    try {
+        const res = await apiFetch(`/api/users/${userId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) loadStudents();
+        else alert(data.error);
+    } catch(e) {}
+}
+</script>
+</body>
+</html>

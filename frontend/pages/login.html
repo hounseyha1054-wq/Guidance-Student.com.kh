@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Career Guidance Expert System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../static/css/theme.css">
+    <style>
+        :root { --primary-color:#4361ee; --secondary-color:#3f37c9; --admin-color:#6f42c1; --border-radius:16px; --transition:all 0.3s ease; --gray-color:#6c757d; }
+        body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; display:flex; flex-direction:column; }
+        header { background:rgba(255,255,255,0.1); backdrop-filter:blur(10px); color:white; padding:1.5rem 0; position:relative; z-index:1050; }
+        .brand { font-weight:700; font-size:1.8rem; display:flex; align-items:center; justify-content:center; }
+        .brand i { margin-right:15px; font-size:2.2rem; }
+        main { flex:1; display:flex; align-items:center; justify-content:center; padding:2rem 0; }
+        .login-container { max-width:1100px; width:100%; display:flex; box-shadow:0 20px 60px rgba(0,0,0,.2); border-radius:var(--border-radius); overflow:hidden; background:white; }
+        .login-left { flex:1; background:linear-gradient(135deg,var(--primary-color) 0%,var(--secondary-color) 100%); color:white; padding:3rem; display:flex; flex-direction:column; justify-content:center; }
+        .login-right { flex:1; padding:3rem; display:flex; flex-direction:column; justify-content:center; }
+        .user-type-toggle { display:flex; margin-bottom:2rem; border-radius:50px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,.1); background:#f8f9fa; }
+        .user-type-btn { flex:1; padding:.75rem 1rem; text-align:center; background:transparent; border:none; cursor:pointer; transition:var(--transition); font-weight:600; position:relative; overflow:hidden; }
+        .user-type-btn::before { content:''; position:absolute; top:0;left:0;width:100%;height:100%; background:linear-gradient(135deg,var(--primary-color),var(--secondary-color)); opacity:0; transition:opacity .3s; z-index:0; }
+        .user-type-btn.admin::before { background:linear-gradient(135deg,var(--admin-color),#8e5cc9); }
+        .user-type-btn.active::before { opacity:1; }
+        .user-type-btn.active { color:white; }
+        .user-type-btn span { position:relative; z-index:1; }
+        .form-control { border-radius:10px; padding:.875rem 1.25rem; border:2px solid #e0e0e0; transition:var(--transition); }
+        .form-control:focus { border-color:var(--primary-color); box-shadow:0 0 0 .25rem rgba(67,97,238,.1); }
+        .btn-primary { background:linear-gradient(135deg,var(--primary-color),var(--secondary-color)); border:none; border-radius:50px; padding:.875rem 1.5rem; font-weight:600; }
+        .btn-admin { background:linear-gradient(135deg,var(--admin-color),#8e5cc9); border:none; border-radius:50px; padding:.875rem 1.5rem; font-weight:600; color:white; }
+        .divider { display:flex; align-items:center; margin:1.5rem 0; }
+        .divider::before,.divider::after { content:''; flex:1; height:1px; background:#e0e0e0; }
+        .divider span { padding:0 1rem; color:var(--gray-color); font-size:.9rem; }
+        .social-btn { display:flex; align-items:center; justify-content:center; padding:.75rem 1.25rem; border:2px solid #e0e0e0; border-radius:50px; background:white; color:#212529; font-weight:500; transition:var(--transition); cursor:pointer; width:100%; }
+        .social-btn:hover { border-color:var(--primary-color); color:var(--primary-color); }
+        footer { background:rgba(255,255,255,.1); backdrop-filter:blur(10px); color:white; padding:1.5rem 0; text-align:center; }
+        .features-list { list-style:none; padding:0; }
+        .features-list li { display:flex; align-items:center; margin-bottom:1rem; font-size:1.05rem; }
+        .features-list i { margin-right:1rem; }
+        @media(max-width:991px){ .login-container{flex-direction:column; max-width:500px; margin:0 auto;} }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container d-flex justify-content-between align-items-center">
+        <div class="brand"><i class="bi bi-mortarboard-fill"></i><span data-i18n="login_brand">Student Career Guidance Expert System</span></div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="theme-toggle-btn text-white border-white-50" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill"></i></button>
+            <div class="dropdown">
+                <button class="lang-selector-btn text-white border-white-50 dropdown-toggle" type="button" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                    <li><button class="dropdown-item d-flex align-items-center gap-2" onclick="setLanguage('en')"><span>🇺🇸</span> English</button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2" onclick="setLanguage('kh')"><span>🇰🇭</span> ភាសាខ្មែរ (Khmer)</button></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="login-container">
+        <div class="login-left">
+            <i class="bi bi-mortarboard-fill" style="font-size:4rem; margin-bottom:1.5rem;"></i>
+            <h2 class="fw-bold mb-3" data-i18n="login_welcome">Welcome to Career Guidance</h2>
+            <p class="mb-4 opacity-90" data-i18n="login_sub">Unlock your potential with our personalized career assessment and guidance system.</p>
+            <ul class="features-list">
+                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_recommendations">Personalized career recommendations</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_skills">Skills assessment and tracking</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_dev">Professional development resources</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_trends">Industry insights and trends</span></li>
+            </ul>
+        </div>
+        <div class="login-right">
+            <div class="text-center mb-4">
+                <h2 id="loginTitle" class="fw-bold" data-i18n="login_title_user">User Login</h2>
+                <p id="loginDescription" class="text-muted" data-i18n="login_desc_user">Access your personalized career assessment</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <div class="user-type-toggle">
+                <button type="button" class="user-type-btn active" id="userBtn" onclick="toggleUserType('user')">
+                    <span><i class="bi bi-person me-2"></i><span data-i18n="tab_user_login">User</span></span>
+                </button>
+                <button type="button" class="user-type-btn admin" id="adminBtn" onclick="toggleUserType('admin')">
+                    <span><i class="bi bi-shield-lock me-2"></i><span data-i18n="tab_admin_login">Admin</span></span>
+                </button>
+                <button type="button" class="user-type-btn" id="teacherBtn" onclick="toggleUserType('teacher')">
+                    <span><i class="bi bi-person-workspace me-2"></i>Teacher</span>
+                </button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <input type="hidden" id="userTypeInput" value="user">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-envelope-fill me-1 text-primary"></i><span data-i18n="label_username_email">Email or Username</span></label>
+                    <input type="text" class="form-control" id="loginIdent" required placeholder="Enter your email or username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-lock-fill me-1 text-primary"></i><span data-i18n="label_password">Password</span></label>
+                    <input type="password" class="form-control" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right me-2"></i><span id="loginBtnText" data-i18n="btn_login_user">Login as User</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="divider"><span>OR</span></div>
+
+            <div class="mb-3">
+                <button type="button" class="social-btn google-login-btn" id="googleLoginBtn">
+                    <i class="bi bi-google text-danger me-2"></i> Continue with Google
+                </button>
+            </div>
+
+            <div class="text-center mt-2">
+                <span data-i18n="text_no_account">Don't have an account?</span>
+                <a href="register.html" class="text-primary fw-semibold ms-1" data-i18n="link_register">Register here</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><div class="container"><p class="mb-0" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="../static/js/api.js"></script>
+<script src="../static/js/firebase-auth.js"></script>
+<script src="../static/js/theme-lang.js"></script>
+<script>
+    // Redirect if already logged in
+    checkAuth().then(auth => {
+        if (auth && auth.authenticated) {
+            if (auth.type === 'teacher') { window.location.href = 'teacher_dashboard.html'; return; }
+            if (auth.user && auth.user.is_admin) { window.location.href = 'dashboard.html'; return; }
+            window.location.href = 'account.html';
+        }
+    });
+
+    function showAlert(msg, type='danger') {
+        document.getElementById('alertContainer').innerHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>${msg}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+    }
+
+    function toggleUserType(type) {
+        ['user','admin','teacher'].forEach(t => {
+            document.getElementById(t + 'Btn')?.classList.remove('active');
+        });
+        document.getElementById(type + 'Btn')?.classList.add('active');
+        document.getElementById('userTypeInput').value = type;
+
+        const titleEl = document.getElementById('loginTitle');
+        const descEl = document.getElementById('loginDescription');
+        const btn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('loginBtnText');
+
+        if (type === 'admin') {
+            titleEl.textContent = 'Admin Login';
+            descEl.textContent = 'Access the admin dashboard';
+            btn.className = 'btn btn-admin w-100';
+            btnText.textContent = 'Login as Admin';
+        } else if (type === 'teacher') {
+            titleEl.textContent = 'Teacher Login';
+            descEl.textContent = 'Access the teacher dashboard';
+            btn.className = 'btn btn-primary w-100';
+            btnText.textContent = 'Login as Teacher';
+        } else {
+            titleEl.textContent = 'User Login';
+            descEl.textContent = 'Access your personalized career assessment';
+            btn.className = 'btn btn-primary w-100';
+            btnText.textContent = 'Login as User';
+        }
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const btn = document.getElementById('loginBtn');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+        btn.disabled = true;
+
+        const ident = document.getElementById('loginIdent').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const userType = document.getElementById('userTypeInput').value;
+
+        try {
+            const res = await apiFetch('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({ username: ident, email: ident, password, user_type: userType })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                if (data.redirect === 'dashboard') { window.location.href = 'dashboard.html'; }
+                else if (data.redirect === 'teacher_dashboard') { window.location.href = 'teacher_dashboard.html'; }
+                else { window.location.href = 'account.html'; }
+            } else {
+                showAlert(data.message || 'Login failed.');
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        } catch (err) {
+            showAlert('Connection error. Is the backend running?');
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

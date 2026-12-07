@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Activities - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../static/css/theme.css">
+    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="dashboard.html" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span>CareerCompass</span></a>
+        <a href="dashboard.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    </div>
+</nav>
+<div class="container my-4">
+    <div id="userHeader" class="mb-4">
+        <h3 class="fw-bold mb-0">User Activities</h3>
+        <p class="text-muted" id="userSubtitle">Loading...</p>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr>
+                    <th>Type</th><th>Description</th><th>Score</th><th>Date</th>
+                </tr></thead>
+                <tbody id="activitiesBody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/js/api.js"></script>
+<script src="../static/js/theme-lang.js"></script>
+<script>
+requireAuth('admin');
+
+const userId = new URLSearchParams(window.location.search).get('id');
+if (!userId) window.location.href = 'dashboard.html';
+
+async function loadActivities() {
+    try {
+        const res = await apiFetch(`/api/admin/user-activities/${userId}`);
+        const data = await res.json();
+        const u = data.user;
+        document.getElementById('userHeader').innerHTML = `
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=56" class="rounded-circle" width="56" height="56">
+                <div><h3 class="fw-bold mb-0">${u.username}</h3><div class="text-muted">${u.email}</div></div>
+            </div>`;
+        const tbody = document.getElementById('activitiesBody');
+        if (!data.activities.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No activities recorded.</td></tr>'; return; }
+        tbody.innerHTML = data.activities.map(a => `
+            <tr>
+                <td><span class="badge bg-primary-subtle text-primary rounded-pill">${a.activity_type}</span></td>
+                <td>${a.description || '-'}</td>
+                <td>${a.score != null ? a.score : '-'}</td>
+                <td class="text-muted small">${new Date(a.created_at).toLocaleString()}</td>
+            </tr>`).join('');
+    } catch(e) { document.getElementById('activitiesBody').innerHTML = '<tr><td colspan="4" class="text-danger text-center py-4">Failed to load activities.</td></tr>'; }
+}
+
+loadActivities();
+</script>
+</body>
+</html>

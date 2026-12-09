@@ -52,7 +52,7 @@ DEFAULT_RULES = [
     ("Technology", "Software Developer", "If user answers YES to coding, logical problems, and building apps → Recommend Software Developer"),
     ("Technology", "Web Developers", "If user answers YES to building websites, coding, and learning new tools → Recommend Web Developer"),
     ("Technology", "Data Analyst", "If user answers YES to analyzing data, mathematical problems, and working with computers → Recommend Data Analyst"),
-    ("Technology", "Cybersecurity Analyst", "If user answers YES to computers, logical problems, and software tools → Recommend Cybersecurity Analyst"),
+    ("Technology", "Cybersecurity Analyst", "If user answers YES to protecting systems from hackers, finding errors in software, and logical problems → Recommend Cybersecurity Analyst"),
     
     ("Business", "Marketing Manager", "If user answers YES to marketing, presenting ideas, and organizing tasks → Recommend Marketing Manager"),
     ("Business", "Business Analyst", "If user answers YES to analyzing data, managing tasks, and presenting ideas → Recommend Business Analyst"),
@@ -245,6 +245,16 @@ def seed_default_data():
                 db.session.add(rule)
             db.session.commit()
             print(f"--> [SEED] Inserted {len(DEFAULT_RULES)} default business rules.")
+
+        # 3b. One-time wording fix: the original Cybersecurity rule never mentioned security,
+        #     so it matched almost every Technology answer. Only the untouched default is updated.
+        old_text = "If user answers YES to computers, logical problems, and software tools → Recommend Cybersecurity Analyst"
+        stale = Rule.query.filter_by(title="Cybersecurity Analyst", description=old_text).first()
+        if stale:
+            stale.description = ("If user answers YES to protecting systems from hackers, finding errors in software, "
+                                 "and logical problems → Recommend Cybersecurity Analyst")
+            db.session.commit()
+            print("--> [SEED] Updated the default Cybersecurity Analyst rule wording.")
 
         # 4. Seed Careers if empty
         if Career.query.count() == 0:

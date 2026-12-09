@@ -280,7 +280,7 @@ def save_activity():
     data = request.get_json() or {}
     activity_type = str(data.get('activity_type') or 'general')[:80]
     if activity_type == 'assessment_completed':
-        # Only /api/save-assessment may record a completed assessment.
+        # Only /api/submit-assessment may record a completed assessment.
         return jsonify({'error': 'Invalid activity_type'}), 400
     activity = UserActivity(
         user_id=session['user_id'],
@@ -517,6 +517,22 @@ def admin_teachers():
     db.session.add(teacher)
     db.session.commit()
     return jsonify({'success': True, 'teacher': teacher.to_dict()}), 201
+
+
+@auth_bp.route('/api/admin/teachers/<int:teacher_id>', methods=['DELETE'])
+@admin_required
+def admin_delete_teacher(teacher_id):
+    teacher = Teacher.query.get(teacher_id)
+    if not teacher:
+        return jsonify({'error': 'Teacher not found'}), 404
+    try:
+        db.session.delete(teacher)  # their notes are removed by the relationship cascade
+        db.session.commit()
+        return jsonify({'success': True})
+    except Exception as e:
+        db.session.rollback()
+        print(f"--> delete teacher failed: {e}")
+        return jsonify({'error': 'Could not delete teacher'}), 500
 
 
 @auth_bp.route('/api/teacher/dashboard', methods=['GET'])

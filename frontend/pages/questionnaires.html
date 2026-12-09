@@ -1,73 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assessment Questionnaires</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Questionnaire · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/dashboard" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span data-i18n="brand_name">CareerCompass</span></a>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown"><button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button><ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2"><li><button class="dropdown-item" onclick="setLanguage('en')">🇺🇸 English</button></li><li><button class="dropdown-item" onclick="setLanguage('kh')">🇰🇭 ខ្មែរ</button></li></ul></div>
-            <a href="/dashboard" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i><span data-i18n="btn_back_dashboard">Back</span></a>
-        </div>
-    </div>
-</nav>
-<div class="container my-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="fw-bold mb-0" data-i18n="questionnaires_title">Assessment Questionnaires</h3>
-            <p class="text-muted mb-0" data-i18n="questionnaires_desc">Questions dynamically generated from the Knowledge Base Facts.</p>
-        </div>
-        <button class="btn btn-outline-primary rounded-pill px-3" onclick="loadQuestions()"><i class="bi bi-arrow-clockwise me-1"></i><span data-i18n="btn_refresh">Refresh</span></button>
-    </div>
-    <div class="card">
-        <div class="card-body p-4" id="questionsContainer">
-            <div class="text-center py-4 text-muted" data-i18n="loading">Loading...</div>
-        </div>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2 data-i18n="questionnaires_title">Assessment Questionnaires</h2>
+                    <p data-i18n="questionnaire_explainer">This is the questionnaire students see, in the order they see it. Questions come from the facts in the knowledge base.</p>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-soft" type="button" id="refreshBtn"><i class="bi bi-arrow-clockwise"></i><span data-i18n="btn_refresh">Refresh</span></button>
+                    <a class="btn btn-primary" href="/manage-facts"><i class="bi bi-pencil"></i><span data-i18n="btn_edit_questions">Edit questions</span></a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3" id="summaryRow"></div>
+            <div id="groups"><section class="panel"><div class="panel-body"><span class="skeleton" style="height:200px;"></span></div></section></div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
 <script>
-requireAuth('admin');
+let questions = null;
 
-async function loadQuestions() {
-    const container = document.getElementById('questionsContainer');
-    container.innerHTML = '<div class="text-center py-4 text-muted">Loading...</div>';
-    try {
-        const res = await apiFetch('/api/assessment-questions');
-        const questions = await res.json();
-        if (!questions.length) { container.innerHTML = '<p class="text-muted text-center py-4" data-i18n="no_questions">No questions available. Add Facts or Rules to generate questions.</p>'; return; }
-        const grouped = {};
-        questions.forEach(q => { if (!grouped[q.category]) grouped[q.category] = []; grouped[q.category].push(q); });
-        container.innerHTML = Object.entries(grouped).map(([cat, qs]) => `
-            <div class="mb-4">
-                <h5 class="fw-bold mb-3"><span class="badge bg-primary rounded-pill me-2">${qs.length}</span>${cat}</h5>
-                <div class="list-group list-group-flush border rounded-3">${qs.map((q,i) => `
-                    <div class="list-group-item py-3">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <span class="text-muted small me-2">#${q.id}</span>
-                                <strong>${q.question_en || q.question}</strong>
-                                ${q.question_kh && q.question_kh !== q.question_en ? `<div class="text-muted small mt-1">${q.question_kh}</div>` : ''}
-                            </div>
-                            <span class="badge bg-info-subtle text-info rounded-pill ms-3" data-i18n="derived_fact">Fact</span>
-                        </div>
-                    </div>`).join('')}
-                </div>
-            </div>`).join('');
-    } catch(e) { container.innerHTML = '<p class="text-danger text-center py-4" data-i18n="error_loading">Error loading questions.</p>'; }
+function render() {
+    if (questions === null) return;
+    const box = document.getElementById('groups');
+    const summary = document.getElementById('summaryRow');
+    if (!questions.length) {
+        summary.innerHTML = '';
+        box.innerHTML = `<section class="panel"><div class="empty"><div class="ico"><i class="bi bi-ui-checks"></i></div>
+            <h4>${esc(t('no_questions_available', 'No Questions Available'))}</h4>
+            <p>${esc(t('no_questions', 'No questions available. Add Facts or Rules to generate questions.'))}</p>
+            <a class="btn btn-primary" href="/manage-facts">${esc(t('add_new_fact', 'Add New Fact'))}</a></div></section>`;
+        return;
+    }
+    const groups = new Map();
+    questions.forEach(q => { if (!groups.has(q.category)) groups.set(q.category, []); groups.get(q.category).push(q); });
+    const kh = currentLang() === 'kh';
+
+    summary.innerHTML = `
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('all_questions', 'All Questions'))}</div><div class="value">${questions.length}</div></div><span class="stat-icon tone-brand"><i class="bi bi-ui-checks"></i></span></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('categories', 'Categories'))}</div><div class="value">${groups.size}</div></div><span class="stat-icon tone-info"><i class="bi bi-tags"></i></span></div></div>`;
+
+    box.innerHTML = [...groups.entries()].map(([category, items]) => `
+        <section class="panel mb-3">
+            <div class="panel-head"><h3>${esc(trCategory(category))}</h3><span class="chip">${items.length} ${esc(t('unit_questions', 'questions'))}</span></div>
+            <ul class="row-list">${items.map(q => {
+                const main = kh ? (q.question_kh || q.question_en) : q.question_en;
+                const other = kh ? q.question_en : q.question_kh;
+                return `<li class="row-item">
+                    <span class="idx">${q.id}</span>
+                    <div class="body"><div class="title">${esc(main)}</div>${other && other !== main ? `<div class="desc">${esc(other)}</div>` : ''}</div>
+                    <span class="chip">${esc(t('answer_yes_no', 'Yes / No'))}</span>
+                </li>`;
+            }).join('')}</ul>
+        </section>`).join('');
 }
 
-loadQuestions();
+async function loadQuestions(button) {
+    await withBusy(button, async () => {
+        try {
+            const { ok, data } = await apiJson('/api/assessment-questions');
+            if (!ok) throw new Error('load failed');
+            questions = data;
+            render();
+        } catch (e) {
+            document.getElementById('groups').innerHTML = `<section class="panel"><div class="empty"><div class="ico"><i class="bi bi-exclamation-triangle"></i></div><h4>${esc(t('error_loading', 'Error loading questions.'))}</h4></div></section>`;
+        }
+    });
+}
+
+document.getElementById('refreshBtn').addEventListener('click', ev => loadQuestions(ev.currentTarget));
+window.addEventListener('languageChanged', render);
+
+startPage({ role: 'admin', active: 'questionnaires', titleKey: 'nav_questionnaires', title: 'Questionnaires' })
+    .then(auth => { if (auth) loadQuestions(); });
 </script>
 </body>
 </html>

@@ -2,216 +2,174 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Career Guidance Expert System</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>
-        :root { --primary-color:#4361ee; --secondary-color:#3f37c9; --admin-color:#6f42c1; --border-radius:16px; --transition:all 0.3s ease; --gray-color:#6c757d; }
-        body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; display:flex; flex-direction:column; }
-        header { background:rgba(255,255,255,0.1); backdrop-filter:blur(10px); color:white; padding:1.5rem 0; position:relative; z-index:1050; }
-        .brand { font-weight:700; font-size:1.8rem; display:flex; align-items:center; justify-content:center; }
-        .brand i { margin-right:15px; font-size:2.2rem; }
-        main { flex:1; display:flex; align-items:center; justify-content:center; padding:2rem 0; }
-        .login-container { max-width:1100px; width:100%; display:flex; box-shadow:0 20px 60px rgba(0,0,0,.2); border-radius:var(--border-radius); overflow:hidden; background:white; }
-        .login-left { flex:1; background:linear-gradient(135deg,var(--primary-color) 0%,var(--secondary-color) 100%); color:white; padding:3rem; display:flex; flex-direction:column; justify-content:center; }
-        .login-right { flex:1; padding:3rem; display:flex; flex-direction:column; justify-content:center; }
-        .user-type-toggle { display:flex; margin-bottom:2rem; border-radius:50px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,.1); background:#f8f9fa; }
-        .user-type-btn { flex:1; padding:.75rem 1rem; text-align:center; background:transparent; border:none; cursor:pointer; transition:var(--transition); font-weight:600; position:relative; overflow:hidden; }
-        .user-type-btn::before { content:''; position:absolute; top:0;left:0;width:100%;height:100%; background:linear-gradient(135deg,var(--primary-color),var(--secondary-color)); opacity:0; transition:opacity .3s; z-index:0; }
-        .user-type-btn.admin::before { background:linear-gradient(135deg,var(--admin-color),#8e5cc9); }
-        .user-type-btn.active::before { opacity:1; }
-        .user-type-btn.active { color:white; }
-        .user-type-btn span { position:relative; z-index:1; }
-        .form-control { border-radius:10px; padding:.875rem 1.25rem; border:2px solid #e0e0e0; transition:var(--transition); }
-        .form-control:focus { border-color:var(--primary-color); box-shadow:0 0 0 .25rem rgba(67,97,238,.1); }
-        .btn-primary { background:linear-gradient(135deg,var(--primary-color),var(--secondary-color)); border:none; border-radius:50px; padding:.875rem 1.5rem; font-weight:600; }
-        .btn-admin { background:linear-gradient(135deg,var(--admin-color),#8e5cc9); border:none; border-radius:50px; padding:.875rem 1.5rem; font-weight:600; color:white; }
-        .divider { display:flex; align-items:center; margin:1.5rem 0; }
-        .divider::before,.divider::after { content:''; flex:1; height:1px; background:#e0e0e0; }
-        .divider span { padding:0 1rem; color:var(--gray-color); font-size:.9rem; }
-        .social-btn { display:flex; align-items:center; justify-content:center; padding:.75rem 1.25rem; border:2px solid #e0e0e0; border-radius:50px; background:white; color:#212529; font-weight:500; transition:var(--transition); cursor:pointer; width:100%; }
-        .social-btn:hover { border-color:var(--primary-color); color:var(--primary-color); }
-        footer { background:rgba(255,255,255,.1); backdrop-filter:blur(10px); color:white; padding:1.5rem 0; text-align:center; }
-        .features-list { list-style:none; padding:0; }
-        .features-list li { display:flex; align-items:center; margin-bottom:1rem; font-size:1.05rem; }
-        .features-list i { margin-right:1rem; }
-        @media(max-width:991px){ .login-container{flex-direction:column; max-width:500px; margin:0 auto;} }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<header>
-    <div class="container d-flex justify-content-between align-items-center">
-        <div class="brand"><i class="bi bi-mortarboard-fill"></i><span data-i18n="login_brand">Student Career Guidance Expert System</span></div>
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="theme-toggle-btn text-white border-white-50" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill"></i></button>
+<div class="auth">
+    <aside class="auth-aside">
+        <div class="brand"><span class="brand-mark"><i class="bi bi-compass"></i></span><span data-i18n="brand_name">CareerCompass</span></div>
+        <div class="pitch">
+            <h1 data-i18n="login_welcome">Welcome to Career Guidance</h1>
+            <p data-i18n="login_sub">Unlock your potential with our personalized career assessment and guidance system.</p>
+            <ul class="auth-points">
+                <li><i class="bi bi-stars"></i><span data-i18n="feature_recommendations">Personalized career recommendations</span></li>
+                <li><i class="bi bi-bar-chart-line"></i><span data-i18n="feature_skills">Skills assessment and tracking</span></li>
+                <li><i class="bi bi-journal-bookmark"></i><span data-i18n="feature_dev">Professional development resources</span></li>
+                <li><i class="bi bi-graph-up-arrow"></i><span data-i18n="feature_trends">Industry insights and trends</span></li>
+            </ul>
+        </div>
+        <div class="fine" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-bar">
+            <div class="brand-sm"><span class="brand-mark"><i class="bi bi-compass"></i></span><span data-i18n="brand_name">CareerCompass</span></div>
+            <button class="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle theme"><i class="bi bi-moon-stars-fill"></i></button>
             <div class="dropdown">
-                <button class="lang-selector-btn text-white border-white-50 dropdown-toggle" type="button" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                    <li><button class="dropdown-item d-flex align-items-center gap-2" onclick="setLanguage('en')"><span>🇺🇸</span> English</button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2" onclick="setLanguage('kh')"><span>🇰🇭</span> ភាសាខ្មែរ (Khmer)</button></li>
+                <button class="lang-selector-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-label="Language"><i class="bi bi-translate"></i><span class="lang-btn-text">EN</span></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button class="dropdown-item" type="button" data-lang-option="en" onclick="setLanguage('en')">English</button></li>
+                    <li><button class="dropdown-item" type="button" data-lang-option="kh" onclick="setLanguage('kh')">ភាសាខ្មែរ</button></li>
                 </ul>
             </div>
         </div>
-    </div>
-</header>
 
-<main class="container">
-    <div class="login-container">
-        <div class="login-left">
-            <i class="bi bi-mortarboard-fill" style="font-size:4rem; margin-bottom:1.5rem;"></i>
-            <h2 class="fw-bold mb-3" data-i18n="login_welcome">Welcome to Career Guidance</h2>
-            <p class="mb-4 opacity-90" data-i18n="login_sub">Unlock your potential with our personalized career assessment and guidance system.</p>
-            <ul class="features-list">
-                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_recommendations">Personalized career recommendations</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_skills">Skills assessment and tracking</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_dev">Professional development resources</span></li>
-                <li><i class="bi bi-check-circle-fill"></i><span data-i18n="feature_trends">Industry insights and trends</span></li>
-            </ul>
-        </div>
-        <div class="login-right">
-            <div class="text-center mb-4">
-                <h2 id="loginTitle" class="fw-bold" data-i18n="login_title_user">User Login</h2>
-                <p id="loginDescription" class="text-muted" data-i18n="login_desc_user">Access your personalized career assessment</p>
-            </div>
+        <div class="auth-body">
+            <div class="auth-form">
+                <h2 id="loginTitle">Sign in</h2>
+                <p class="lead-sm" id="loginDescription">Access your personalized career assessment</p>
 
-            <div id="alertContainer"></div>
-
-            <div class="user-type-toggle">
-                <button type="button" class="user-type-btn active" id="userBtn" onclick="toggleUserType('user')">
-                    <span><i class="bi bi-person me-2"></i><span data-i18n="tab_user_login">User</span></span>
-                </button>
-                <button type="button" class="user-type-btn admin" id="adminBtn" onclick="toggleUserType('admin')">
-                    <span><i class="bi bi-shield-lock me-2"></i><span data-i18n="tab_admin_login">Admin</span></span>
-                </button>
-                <button type="button" class="user-type-btn" id="teacherBtn" onclick="toggleUserType('teacher')">
-                    <span><i class="bi bi-person-workspace me-2"></i>Teacher</span>
-                </button>
-            </div>
-
-            <form id="loginForm" onsubmit="handleLogin(event)">
-                <input type="hidden" id="userTypeInput" value="user">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold"><i class="bi bi-envelope-fill me-1 text-primary"></i><span data-i18n="label_username_email">Email or Username</span></label>
-                    <input type="text" class="form-control" id="loginIdent" required placeholder="Enter your email or username">
+                <div class="seg" role="tablist" aria-label="Account type">
+                    <button type="button" role="tab" id="userBtn" class="active" aria-selected="true" onclick="setUserType('user')"><i class="bi bi-mortarboard"></i><span data-i18n="tab_student">Student</span></button>
+                    <button type="button" role="tab" id="teacherBtn" aria-selected="false" onclick="setUserType('teacher')"><i class="bi bi-person-workspace"></i><span data-i18n="role_teacher">Teacher</span></button>
+                    <button type="button" role="tab" id="adminBtn" aria-selected="false" onclick="setUserType('admin')"><i class="bi bi-shield-lock"></i><span data-i18n="tab_admin">Admin</span></button>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold"><i class="bi bi-lock-fill me-1 text-primary"></i><span data-i18n="label_password">Password</span></label>
-                    <input type="password" class="form-control" id="loginPassword" required placeholder="Enter your password">
-                </div>
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-primary" id="loginBtn">
-                        <i class="bi bi-box-arrow-in-right me-2"></i><span id="loginBtnText" data-i18n="btn_login_user">Login as User</span>
+
+                <div id="alertContainer"></div>
+
+                <form id="loginForm" novalidate>
+                    <input type="hidden" id="userTypeInput" value="user">
+                    <div class="mb-3">
+                        <label class="form-label" for="loginIdent" data-i18n="label_username_email">Email or Username</label>
+                        <div class="input-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="text" class="form-control" id="loginIdent" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="loginPassword" data-i18n="label_password">Password</label>
+                        <div class="input-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" required>
+                            <button type="button" class="icon-btn reveal" onclick="togglePassword('loginPassword', this)" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" id="loginBtn"><span id="loginBtnText">Sign in</span><i class="bi bi-arrow-right"></i></button>
+                </form>
+
+                <div id="googleBlock">
+                    <div class="or-line"><span data-i18n="reg_or">OR</span></div>
+                    <button type="button" class="btn btn-google w-100 google-login-btn" id="googleLoginBtn">
+                        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.500-4.800 7.200l7.600 5.900c4.500-4.100 7-10.200 7-17.600z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
+                        <span data-i18n="reg_google">Continue with Google</span>
                     </button>
                 </div>
-            </form>
 
-            <div class="divider"><span>OR</span></div>
-
-            <div class="mb-3">
-                <button type="button" class="social-btn google-login-btn" id="googleLoginBtn">
-                    <i class="bi bi-google text-danger me-2"></i> Continue with Google
-                </button>
-            </div>
-
-            <div class="text-center mt-2">
-                <span data-i18n="text_no_account">Don't have an account?</span>
-                <a href="/register" class="text-primary fw-semibold ms-1" data-i18n="link_register">Register here</a>
+                <p class="text-center text-muted mt-4 mb-0" id="registerHint">
+                    <span data-i18n="text_no_account">Don't have an account?</span>
+                    <a href="/register" class="fw-semibold" data-i18n="link_register">Register here</a>
+                </p>
             </div>
         </div>
-    </div>
-</main>
+    </main>
+</div>
 
-<footer><div class="container"><p class="mb-0" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</p></div></footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/firebase-auth.js"></script>
 <script src="../static/js/theme-lang.js"></script>
 <script>
-    // Redirect if already logged in
+    // Already signed in? Go straight to that account's home page.
     checkAuth().then(auth => {
-        if (auth && auth.authenticated) {
-            if (auth.type === 'teacher') { window.location.href = '/teacher-dashboard'; return; }
-            if (auth.user && auth.user.is_admin) { window.location.href = '/dashboard'; return; }
-            window.location.href = '/account';
-        }
+        const role = roleOf(auth);
+        if (role) window.location.replace(homeFor(role));
     });
 
-    function showAlert(msg, type='danger') {
-        document.getElementById('alertContainer').innerHTML = `
-            <div class="alert alert-${type} alert-dismissible fade show">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>${msg}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>`;
-    }
+    const TYPE_TEXT = {
+        user:    { title: ['login_title_student', 'Student sign in'], desc: ['login_desc_user', 'Access your personalized career assessment'], btn: ['btn_sign_in', 'Sign in'] },
+        teacher: { title: ['login_title_teacher', 'Teacher sign in'], desc: ['login_desc_teacher', 'Follow your students and record guidance notes'], btn: ['btn_sign_in', 'Sign in'] },
+        admin:   { title: ['login_title_admin', 'Admin Login'],       desc: ['login_desc_admin', 'Access the admin dashboard'], btn: ['btn_sign_in', 'Sign in'] },
+    };
+    let userType = 'user';
 
-    function toggleUserType(type) {
-        ['user','admin','teacher'].forEach(t => {
-            document.getElementById(t + 'Btn')?.classList.remove('active');
+    function paintUserType() {
+        const text = TYPE_TEXT[userType];
+        document.getElementById('loginTitle').textContent = t(...text.title);
+        document.getElementById('loginDescription').textContent = t(...text.desc);
+        document.getElementById('loginBtnText').textContent = t(...text.btn);
+        ['user', 'teacher', 'admin'].forEach(type => {
+            const btn = document.getElementById(type + 'Btn');
+            btn.classList.toggle('active', type === userType);
+            btn.setAttribute('aria-selected', String(type === userType));
         });
-        document.getElementById(type + 'Btn')?.classList.add('active');
-        document.getElementById('userTypeInput').value = type;
-
-        const titleEl = document.getElementById('loginTitle');
-        const descEl = document.getElementById('loginDescription');
-        const btn = document.getElementById('loginBtn');
-        const btnText = document.getElementById('loginBtnText');
-
-        if (type === 'admin') {
-            titleEl.textContent = 'Admin Login';
-            descEl.textContent = 'Access the admin dashboard';
-            btn.className = 'btn btn-admin w-100';
-            btnText.textContent = 'Login as Admin';
-        } else if (type === 'teacher') {
-            titleEl.textContent = 'Teacher Login';
-            descEl.textContent = 'Access the teacher dashboard';
-            btn.className = 'btn btn-primary w-100';
-            btnText.textContent = 'Login as Teacher';
-        } else {
-            titleEl.textContent = 'User Login';
-            descEl.textContent = 'Access your personalized career assessment';
-            btn.className = 'btn btn-primary w-100';
-            btnText.textContent = 'Login as User';
-        }
+        // Teachers are created by an administrator and sign in with a password only.
+        document.getElementById('googleBlock').hidden = userType === 'teacher';
+        document.getElementById('registerHint').hidden = userType !== 'user';
     }
 
-    async function handleLogin(e) {
-        e.preventDefault();
-        const btn = document.getElementById('loginBtn');
-        const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
-        btn.disabled = true;
+    function setUserType(type) {
+        userType = type;
+        document.getElementById('userTypeInput').value = type;
+        showAlert('');
+        paintUserType();
+    }
 
+    function showAlert(message, type) { formAlert('alertContainer', message, type); }
+
+    function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.innerHTML = `<i class="bi ${show ? 'bi-eye-slash' : 'bi-eye'}"></i>`;
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async ev => {
+        ev.preventDefault();
         const ident = document.getElementById('loginIdent').value.trim();
         const password = document.getElementById('loginPassword').value;
-        const userType = document.getElementById('userTypeInput').value;
-
-        try {
-            const res = await apiFetch('/api/login', {
-                method: 'POST',
-                body: JSON.stringify({ username: ident, email: ident, password, user_type: userType })
-            });
-            const data = await res.json();
-
-            if (data.success) {
-                if (data.redirect === 'dashboard') { window.location.href = '/dashboard'; }
-                else if (data.redirect === 'teacher_dashboard') { window.location.href = '/teacher-dashboard'; }
-                else { window.location.href = '/account'; }
-            } else {
-                showAlert(data.message || 'Login failed.');
-                btn.innerHTML = originalHTML;
-                btn.disabled = false;
-            }
-        } catch (err) {
-            showAlert('Connection error. Is the backend running?');
-            btn.innerHTML = originalHTML;
-            btn.disabled = false;
+        if (!ident || !password) {
+            showAlert(t('error_fill_fields', 'Enter your email or username and your password.'));
+            return;
         }
-    }
+        await withBusy(document.getElementById('loginBtn'), async () => {
+            try {
+                const { ok, data } = await apiJson('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: ident, email: ident, password, user_type: userType })
+                });
+                if (ok && data.success) {
+                    const role = data.redirect === 'dashboard' ? 'admin' : data.redirect === 'teacher_dashboard' ? 'teacher' : 'student';
+                    window.location.href = homeFor(role);
+                    return;
+                }
+                showAlert(apiError(data, 'Sign in failed.'));
+            } catch (err) {
+                showAlert(t('error_connection', 'Could not reach the server. Please try again.'));
+            }
+        });
+    });
+
+    window.addEventListener('languageChanged', paintUserType);
+    paintUserType();
 </script>
 </body>
 </html>

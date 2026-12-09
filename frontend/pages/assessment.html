@@ -2,147 +2,37 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Career Assessment - Find Your Perfect Path</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>
-        body { background:#f8f9fa; font-family:'Plus Jakarta Sans',sans-serif; transition:var(--theme-transition); }
-        .page-header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:2rem 0; margin-bottom:2rem; }
-        .assessment-card { border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.1); overflow:hidden; border:none; }
-        .card-header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:1.5rem; border:none; }
-        .progress { height:10px; border-radius:10px; }
-        .progress-bar { background:linear-gradient(135deg,#667eea,#764ba2); border-radius:10px; transition:width .6s ease; }
-        .question-container { background:white; border-radius:12px; padding:2rem; margin-bottom:2rem; box-shadow:0 4px 12px rgba(0,0,0,.05); border:1px solid #e9ecef; min-height:250px; }
-        .option-card { background:white; border:2px solid #e9ecef; border-radius:12px; padding:1rem; cursor:pointer; transition:all .3s; display:flex; align-items:center; margin-bottom:.75rem; }
-        .option-card:hover { border-color:#4361ee; transform:translateY(-2px); box-shadow:0 6px 12px rgba(67,97,238,.1); }
-        .option-card.selected { background:rgba(67,97,238,.08); border-color:#4361ee; }
-        .option-card input[type=radio] { margin-right:.75rem; width:18px; height:18px; accent-color:#4361ee; }
-        .btn-nav { padding:.75rem 1.5rem; border-radius:30px; font-weight:600; border:none; display:inline-flex; align-items:center; gap:.5rem; }
-        .btn-prev { background:#e9ecef; color:#212529; }
-        .btn-next { background:linear-gradient(135deg,#667eea,#764ba2); color:white; }
-        .btn-submit { background:linear-gradient(135deg,#06ffa5,#00d084); color:#212529; }
-        .result-card { background:white; border-radius:16px; padding:2rem; box-shadow:0 10px 30px rgba(0,0,0,.1); margin-bottom:1.5rem; }
-        .career-card { flex:1; min-width:230px; background:white; border-radius:12px; padding:1.5rem; box-shadow:0 4px 12px rgba(0,0,0,.05); border:1px solid #e9ecef; }
-        .career-name.primary { font-size:1.4rem; font-weight:700; color:#4361ee; }
-        .career-name.secondary { font-size:1.4rem; font-weight:700; color:#3f37c9; }
-        .confidence-bar { height:14px; border-radius:10px; background:#e9ecef; overflow:hidden; }
-        .confidence-fill { height:100%; background:linear-gradient(135deg,#06ffa5,#00d084); border-radius:10px; transition:width 1.5s ease; }
-        .btn-action { padding:.75rem 1.5rem; border-radius:30px; font-weight:600; border:none; cursor:pointer; }
-        .btn-save { background:linear-gradient(135deg,#667eea,#764ba2); color:white; }
-        .btn-retake { background:white; color:#4361ee; border:2px solid #4361ee; }
-        .spinner { width:3rem; height:3rem; border:.3rem solid rgba(67,97,238,.1); border-radius:50%; border-top-color:#4361ee; animation:spin 1s infinite; }
-        @keyframes spin { to { transform:rotate(360deg); } }
-        @media print { nav,.page-header,.navigation-buttons,.action-buttons { display:none !important; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Career assessment · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-2 shadow-sm">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/account" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2">
-            <i class="bi bi-compass-fill fs-4"></i><span data-i18n="brand_name">CareerCompass</span>
-        </a>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown me-2">
-                <button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2">
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('en')"><span>🇺🇸</span> English</button></li>
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('kh')"><span>🇰🇭</span> ភាសាខ្មែរ</button></li>
-                </ul>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <!-- Filled by assessment.js: loading -> quiz -> result -->
+            <div id="stage" aria-live="polite">
+                <div class="quiz"><div class="q-card"><span class="skeleton" style="height:220px;"></span></div></div>
             </div>
-            <a href="/account" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                <i class="bi bi-arrow-left me-1"></i><span data-i18n="btn_back_portal">Back</span>
-            </a>
-        </div>
-    </div>
-</nav>
-
-<header class="page-header">
-    <div class="container">
-        <h1 class="d-flex align-items-center gap-2"><i class="bi bi-compass"></i><span data-i18n="assessment_title">Career Assessment</span></h1>
-        <p data-i18n="assessment_subtitle">Discover your ideal career path based on your skills, interests, and preferences</p>
-    </div>
-</header>
-
-<div class="container mb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card assessment-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0 d-flex align-items-center gap-2"><i class="bi bi-clipboard-check"></i><span data-i18n="assessment_title">Career Assessment</span></h4>
-                    <a href="/account" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i><span data-i18n="btn_exit">Exit</span></a>
-                </div>
-                <div class="card-body p-4">
-                    <!-- Assessment Form -->
-                    <div id="assessmentForm">
-                        <div class="progress mb-3"><div id="progressBar" class="progress-bar" style="width:0%"></div></div>
-                        <div class="d-flex justify-content-between mb-4">
-                            <span class="fw-semibold text-primary"><span data-i18n="question_of">Question</span> <span id="currentQuestion">1</span> <span data-i18n="of_total">of</span> <span id="totalQuestionsDisplay">?</span></span>
-                            <span class="text-muted small" id="progressPercentage"></span>
-                        </div>
-                        <div id="questionsContainer">
-                            <div class="text-center py-4"><div class="spinner mx-auto mb-3"></div><p class="text-muted" data-i18n="loading_questions">Loading assessment questions...</p></div>
-                        </div>
-                        <div class="d-flex justify-content-between mt-4 navigation-buttons">
-                            <button id="prevBtn" class="btn-nav btn-prev" onclick="previousQuestion()" style="display:none;"><i class="bi bi-arrow-left me-1"></i><span data-i18n="btn_previous">Previous</span></button>
-                            <div></div>
-                            <button id="nextBtn" class="btn-nav btn-next" onclick="nextQuestion()"><span data-i18n="btn_next">Next</span><i class="bi bi-arrow-right ms-1"></i></button>
-                            <button id="submitBtn" class="btn-nav btn-submit" onclick="submitAssessment()" style="display:none;"><i class="bi bi-check-circle me-1"></i><span data-i18n="btn_submit_assessment">Submit Assessment</span></button>
-                        </div>
-                    </div>
-
-                    <!-- Results -->
-                    <div id="resultBox" style="display:none;">
-                        <div class="result-card">
-                            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center me-3 bg-success text-white" style="width:60px;height:60px;font-size:1.5rem;"><i class="bi bi-trophy-fill"></i></div>
-                                <h2 class="fw-bold mb-0" data-i18n="results_title">Your Career Assessment Results</h2>
-                            </div>
-                            <div class="d-flex flex-wrap gap-3 mb-4">
-                                <div class="career-card">
-                                    <div class="text-muted small fw-bold text-uppercase mb-1" data-i18n="kpi_primary_recommendation">Primary Recommendation</div>
-                                    <div class="career-name primary" id="primaryCareer">-</div>
-                                    <div class="text-muted small" data-i18n="based_strongest_skills">Based on your strongest skills</div>
-                                </div>
-                                <div class="career-card">
-                                    <div class="text-muted small fw-bold text-uppercase mb-1" data-i18n="kpi_secondary_path">Secondary Path</div>
-                                    <div class="career-name secondary" id="secondaryCareer">-</div>
-                                    <div class="text-muted small" data-i18n="alternative_career_path">Alternative career path</div>
-                                </div>
-                            </div>
-                            <div class="mb-4">
-                                <div class="fw-semibold mb-2"><span data-i18n="confidence_score_label">Confidence Score:</span> <span id="confidence">-</span></div>
-                                <div class="confidence-bar"><div id="confidenceFill" class="confidence-fill" style="width:0%"></div></div>
-                            </div>
-                            <div class="bg-light rounded-3 p-3 mb-4" style="font-style:italic;"><p id="recommendationText" class="mb-0"></p></div>
-                            <div class="mb-4">
-                                <h6 class="fw-bold" data-i18n="top_interest_areas">Your Top Interest Areas:</h6>
-                                <div id="selectedAreas"></div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 action-buttons">
-                                <button onclick="saveResult()" class="btn-action btn-save"><i class="bi bi-check2-circle me-1"></i><span data-i18n="btn_save_result">Save Result to Dashboard</span></button>
-                                <button onclick="window.print()" class="btn-action btn-outline-secondary" style="border:2px solid #cbd5e1;border-radius:50px;font-weight:600;"><i class="bi bi-printer me-1"></i>Print Report</button>
-                                <button onclick="retakeAssessment()" class="btn-action btn-retake"><i class="bi bi-arrow-clockwise me-1"></i><span data-i18n="btn_retake_assessment">Retake</span></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
-<script src="../static/js/auth.js"></script>
+<script src="../static/js/career-card.js"></script>
+<script src="../static/js/assessment.js"></script>
 <script>
-    // Require auth
-    requireAuth('user');
+startPage({ role: 'student', active: 'assessment', titleKey: 'assessment_title', title: 'Career Assessment', subtitleKey: 'assessment_subtitle', subtitle: 'Discover your ideal career path based on your skills, interests, and preferences' })
+    .then(auth => { if (auth) Assessment.start(); });
 </script>
 </body>
 </html>

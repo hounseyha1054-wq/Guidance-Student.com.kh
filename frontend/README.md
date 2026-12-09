@@ -4,54 +4,48 @@ No build tools. No npm. Just open the files in a browser or serve them with any 
 
 ## Quick Start
 
-**Option 1 — VS Code Live Server (recommended)**
-
-Install the "Live Server" extension in VS Code, right-click `pages/login.html` → **Open with Live Server**.  
-It runs on `http://localhost:5500`.
-
-**Option 2 — Python simple server**
-
 ```bash
 cd frontend
-python -m http.server 5500
+python dev_server.py          # http://localhost:5500
 ```
 
-Then open `http://localhost:5500/pages/login.html`
+`dev_server.py` serves the folder and applies the same clean-URL rewrites as
+`vercel.json`, so `/login`, `/dashboard`, `/account` ... work locally exactly as
+they do on Vercel. Start the backend on port 5000 as well (see `backend/README.md`).
 
 ## Configuration
 
-The backend URL is set in **`static/js/api.js`**:
-
-```js
-const API_BASE = 'http://localhost:5000';
-```
-
-Change this to your deployed backend URL for production.
+The backend URL is chosen in **`static/js/api.js`**: on `localhost` it uses
+`http://localhost:5000`, anywhere else it uses the deployed Render backend.
 
 ## Pages
 
-| File | Description |
-|---|---|
-| `pages/login.html` | Login (User / Admin / Teacher tabs + Google Sign-In) |
-| `pages/register.html` | Student registration |
-| `pages/account.html` | Student portal (profile, career result, activities) |
-| `pages/assessment.html` | Career assessment questionnaire |
-| `pages/dashboard.html` | Admin dashboard (stats, charts, student management) |
-| `pages/manage_facts.html` | Admin: manage knowledge base facts |
-| `pages/manage_rules.html` | Admin: manage business rules |
-| `pages/questionnaires.html` | Admin: view all assessment questions |
-| `pages/all_employees.html` | Admin: full student list |
-| `pages/user_activities.html` | Admin: activity history for a student |
+| URL | File | Who | Description |
+|---|---|---|---|
+| `/login` | `pages/login.html` | everyone | Sign in (Student / Teacher / Admin, Google for students) |
+| `/register` | `pages/register.html` | everyone | Student registration |
+| `/account` | `pages/account.html` | student | Portal: result, profile, activity history |
+| `/assessment` | `pages/assessment.html` | student | Career assessment and result |
+| `/dashboard` | `pages/dashboard.html` | admin | Statistics, charts, recent students |
+| `/all-employees` | `pages/all_employees.html` | admin | Student list: search, filter, add, delete |
+| `/user-activities?id=` | `pages/user_activities.html` | admin | Activity history of one student |
+| `/teachers` | `pages/teachers.html` | admin | Add and remove teachers |
+| `/manage-facts` | `pages/manage_facts.html` | admin | Knowledge base facts (the questions) |
+| `/manage-rules` | `pages/manage_rules.html` | admin | Rules that map a field to a career |
+| `/questionnaires` | `pages/questionnaires.html` | admin | Preview of the questionnaire |
+| `/teacher-dashboard` | `pages/teacher_dashboard.html` | teacher | Students, results and guidance notes |
+
+A signed-in user who opens a page for another role is sent to their own home page.
 
 ## Static Files
 
 | File | Description |
 |---|---|
-| `static/js/api.js` | Shared API client (configure `API_BASE` here) |
-| `static/js/firebase-auth.js` | Firebase Google Sign-In integration |
-| `static/js/auth.js` | Assessment quiz engine + form validation |
-| `static/js/dashboard.js` | Facts/rules CRUD UI + charts |
-| `static/js/theme-lang.js` | Dark mode + EN/KH language switcher |
-| `static/css/theme.css` | Global theme & dark mode variables |
-| `static/css/dashboard.css` | Dashboard-specific styles |
-| `static/css/auth.css` | Auth page styles |
+| `static/css/app.css` | The design system: colours (light/dark), layout shell, components |
+| `static/js/api.js` | API client, auth check, role redirects |
+| `static/js/layout.js` | Sidebar/top bar, toasts, confirm dialog, profile editor, formatting helpers |
+| `static/js/theme-lang.js` | Dark mode + English/Khmer translations |
+| `static/js/students.js` | Shared student table cells, add/delete student, CSV export |
+| `static/js/career-card.js` | Career recommendation card |
+| `static/js/assessment.js` | Assessment questionnaire (scoring is done by the backend) |
+| `static/js/firebase-auth.js` | Google Sign-In |

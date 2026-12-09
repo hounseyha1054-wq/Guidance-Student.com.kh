@@ -1,68 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Activities - Admin</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student activity · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/dashboard" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span>CareerCompass</span></a>
-        <a href="/dashboard" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
-    </div>
-</nav>
-<div class="container my-4">
-    <div id="userHeader" class="mb-4">
-        <h3 class="fw-bold mb-0">User Activities</h3>
-        <p class="text-muted" id="userSubtitle">Loading...</p>
-    </div>
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr>
-                    <th>Type</th><th>Description</th><th>Score</th><th>Date</th>
-                </tr></thead>
-                <tbody id="activitiesBody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
-            </table>
-        </div>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <a class="crumb" href="/all-employees"><i class="bi bi-arrow-left"></i><span data-i18n="nav_enrolled_students">Enrolled Students</span></a>
+
+            <section class="panel mb-3">
+                <div class="panel-body" id="studentHeader"><span class="skeleton" style="height:72px;"></span></div>
+            </section>
+
+            <div class="row g-3 mb-3" id="summaryRow"></div>
+
+            <section class="panel">
+                <div class="panel-head"><div><h3 data-i18n="activity_history_title">Activity History</h3><p id="activityCount">&nbsp;</p></div></div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr>
+                            <th data-i18n="col_activity">Activity</th>
+                            <th data-i18n="col_description">Description</th>
+                            <th class="num" data-i18n="col_score">Score</th>
+                            <th data-i18n="col_date">Date</th>
+                        </tr></thead>
+                        <tbody id="activitiesBody"><tr><td colspan="4"><span class="skeleton" style="height:120px;"></span></td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../static/js/api.js"></script>
-<script src="../static/js/theme-lang.js"></script>
-<script>
-requireAuth('admin');
 
-const userId = new URLSearchParams(window.location.search).get('id');
-if (!userId) window.location.href = '/dashboard';
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
+<script src="../static/js/theme-lang.js"></script>
+<script src="../static/js/students.js"></script>
+<script>
+const userId = Number(new URLSearchParams(window.location.search).get('id'));
+let record = null;
+
+function activityLabel(type) { return String(type || '').replace(/_/g, ' '); }
+
+function render() {
+    if (!record) return;
+    const u = record.user, acts = record.activities;
+
+    document.getElementById('studentHeader').innerHTML = `
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            ${avatarHtml(u, 'lg')}
+            <div class="flex-grow-1" style="min-width:0;">
+                <h2 class="fs-4 mb-1">${esc(displayName(u))}</h2>
+                <div class="text-muted">${esc(u.email)}${u.phone ? ' · ' + esc(u.phone) : ''} · @${esc(u.username)}</div>
+            </div>
+            ${statusChip(u)}
+        </div>`;
+
+    document.getElementById('summaryRow').innerHTML = `
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('kpi_primary_recommendation', 'Primary Recommendation'))}</div><div class="value sm">${esc(u.recommended_career ? trCareer(u.recommended_career) : t('not_evaluated', 'Not Evaluated'))}</div></div><span class="stat-icon tone-brand"><i class="bi bi-award"></i></span></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('kpi_secondary_path', 'Secondary Path'))}</div><div class="value sm">${esc(u.secondary_career ? trCareer(u.secondary_career) : '—')}</div></div><span class="stat-icon tone-info"><i class="bi bi-signpost-split"></i></span></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('kpi_confidence_score', 'Confidence Score'))}</div><div class="value">${u.assessment_completed ? (u.confidence_score || 0) + '%' : '—'}</div></div><span class="stat-icon tone-success"><i class="bi bi-bullseye"></i></span></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label">${esc(t('kpi_last_evaluation', 'Last Evaluation'))}</div><div class="value sm">${esc(u.last_assessment ? fmtDate(u.last_assessment) : '—')}</div></div><span class="stat-icon tone-warning"><i class="bi bi-calendar2-check"></i></span></div></div>`;
+
+    document.getElementById('activityCount').textContent = `${acts.length} ${t('logs_suffix', 'logs')}`;
+    document.getElementById('activitiesBody').innerHTML = acts.length
+        ? acts.map(a => `
+            <tr>
+                <td><span class="chip chip-brand text-capitalize">${esc(activityLabel(a.activity_type))}</span></td>
+                <td style="max-width:520px;">${esc(a.description || '—')}</td>
+                <td class="num">${a.score != null ? esc(a.score) : '—'}</td>
+                <td class="text-muted text-nowrap">${fmtDateTime(a.created_at)}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="4"><div class="empty"><div class="ico"><i class="bi bi-clock-history"></i></div><h4>${esc(t('no_activities', 'No recorded activities yet.'))}</h4></div></td></tr>`;
+}
 
 async function loadActivities() {
     try {
-        const res = await apiFetch(`/api/admin/user-activities/${userId}`);
-        const data = await res.json();
-        const u = data.user;
-        document.getElementById('userHeader').innerHTML = `
-            <div class="d-flex align-items-center gap-3 mb-2">
-                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=56" class="rounded-circle" width="56" height="56">
-                <div><h3 class="fw-bold mb-0">${esc(u.username)}</h3><div class="text-muted">${esc(u.email)}</div></div>
-            </div>`;
-        const tbody = document.getElementById('activitiesBody');
-        if (!data.activities.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No activities recorded.</td></tr>'; return; }
-        tbody.innerHTML = data.activities.map(a => `
-            <tr>
-                <td><span class="badge bg-primary-subtle text-primary rounded-pill">${esc(a.activity_type)}</span></td>
-                <td>${esc(a.description || '-')}</td>
-                <td>${a.score != null ? esc(a.score) : '-'}</td>
-                <td class="text-muted small">${new Date(a.created_at).toLocaleString()}</td>
-            </tr>`).join('');
-    } catch(e) { document.getElementById('activitiesBody').innerHTML = '<tr><td colspan="4" class="text-danger text-center py-4">Failed to load activities.</td></tr>'; }
+        const { ok, status, data } = await apiJson(`/api/admin/user-activities/${userId}`);
+        if (status === 404) { window.location.replace('/all-employees'); return; }
+        if (!ok) throw new Error('load failed');
+        record = data;
+        render();
+    } catch (e) {
+        document.getElementById('studentHeader').innerHTML = `<div class="empty"><div class="ico"><i class="bi bi-exclamation-triangle"></i></div><h4>${esc(t('error_load', 'Could not load the data. Please refresh the page.'))}</h4></div>`;
+        document.getElementById('activitiesBody').innerHTML = '';
+    }
 }
 
-loadActivities();
+window.addEventListener('languageChanged', render);
+
+startPage({ role: 'admin', active: 'students', titleKey: 'activity_history_title', title: 'Activity History' }).then(auth => {
+    if (!auth) return;
+    if (!userId) { window.location.replace('/all-employees'); return; }
+    loadActivities();
+});
 </script>
 </body>
 </html>

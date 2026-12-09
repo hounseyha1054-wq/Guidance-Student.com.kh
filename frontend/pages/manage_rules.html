@@ -1,139 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Rules - Career Guidance</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);} .rule-item:hover{background:#f8faff;}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rules · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/dashboard" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span data-i18n="brand_name">CareerCompass</span></a>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown"><button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button><ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2"><li><button class="dropdown-item" onclick="setLanguage('en')">🇺🇸 English</button></li><li><button class="dropdown-item" onclick="setLanguage('kh')">🇰🇭 ខ្មែរ</button></li></ul></div>
-            <a href="/dashboard" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i>Back</a>
-        </div>
-    </div>
-</nav>
-<div class="container my-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div><h3 class="fw-bold mb-0" data-i18n="manage_rules_title">Manage Business Rules</h3><p class="text-muted mb-0" data-i18n="manage_rules_subtitle">Create and manage career guidance rules</p></div>
-        <a href="/manage-facts" class="btn btn-outline-primary rounded-pill px-3"><i class="bi bi-database me-1"></i><span data-i18n="btn_goto_facts">Go to Facts</span></a>
-    </div>
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card p-4">
-                <h6 class="fw-bold mb-3" id="ruleFormTitle" data-i18n="add_new_rule">Add New Rule</h6>
-                <div id="ruleFormAlert"></div>
-                <input type="hidden" id="ruleId">
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="label_domain">Domain</label>
-                    <input type="text" class="form-control" id="ruleDomain" placeholder="e.g., Technology, Business">
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2 data-i18n="manage_rules_title">Manage Business Rules</h2>
+                    <p data-i18n="rules_explainer">Each rule links a career to a field. When a student scores highest in that field, the rule whose condition best matches their “Yes” answers is recommended.</p>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="label_rule_title">Rule Title</label>
-                    <input type="text" class="form-control" id="ruleTitle" placeholder="e.g., Software Developer">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="label_rule_desc">Description (Optional)</label>
-                    <textarea class="form-control" id="ruleDescription" rows="3" placeholder="Describe what triggers this rule..."></textarea>
-                </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-primary rounded-pill px-4" onclick="saveRule()" id="ruleSaveBtn" data-i18n="btn_add_rule">Add Rule</button>
-                    <button class="btn btn-light rounded-pill px-4" onclick="resetRuleForm()" id="ruleCancelBtn" style="display:none;">Cancel</button>
+                <div class="actions">
+                    <a class="btn btn-soft" href="/manage-facts"><i class="bi bi-patch-question"></i><span data-i18n="btn_goto_facts">Go to Facts</span></a>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0" data-i18n="all_rules">All Rules</h6>
-                    <input type="text" class="form-control form-control-sm w-auto" id="rulesSearch" placeholder="Search..." oninput="filterRules(this.value)">
+
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <form class="panel" id="ruleForm" novalidate style="position:sticky; top:calc(var(--topbar-h) + 1.5rem);">
+                        <div class="panel-head"><h3 id="ruleFormTitle">Add New Rule</h3></div>
+                        <div class="panel-body">
+                            <div id="ruleFormAlert"></div>
+                            <div class="mb-3">
+                                <label class="form-label" for="ruleDomain" data-i18n="label_domain_short">Field (domain)</label>
+                                <input type="text" class="form-control" id="ruleDomain" list="domainList" maxlength="80" placeholder="Technology" required>
+                                <datalist id="domainList"></datalist>
+                                <div class="form-text" data-i18n="domain_hint">Must match a fact category, for example Technology.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="ruleTitle" data-i18n="label_career_recommended">Career to recommend</label>
+                                <input type="text" class="form-control" id="ruleTitle" maxlength="120" placeholder="Software Developer" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="ruleDescription" data-i18n="label_condition">Condition</label>
+                                <textarea class="form-control" id="ruleDescription" rows="4" maxlength="1000" placeholder="If user answers YES to coding, logical problems, and building apps → Recommend Software Developer"></textarea>
+                                <div class="form-text" data-i18n="condition_hint">List the interests after “YES to”. They are matched against the words in the questions.</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="ruleSaveBtn"><span id="ruleSaveLabel">Add Rule</span></button>
+                                <button type="button" class="btn btn-soft" id="ruleCancelBtn" hidden onclick="resetForm()" data-i18n="btn_cancel">Cancel</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-                <div class="p-3" id="rulesContainer"><div class="text-center text-muted py-4">Loading...</div></div>
+
+                <div class="col-lg-8">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div class="filter-chips" id="domainFilters" role="group" aria-label="Field"></div>
+                            <div class="input-icon" style="min-width:220px;">
+                                <i class="bi bi-search"></i>
+                                <input type="search" class="form-control form-control-sm" id="searchInput" data-i18n-placeholder="placeholder_search_rules" placeholder="Search rules by title or domain..." aria-label="Search">
+                            </div>
+                        </div>
+                        <ul class="row-list" id="rulesList"><li class="row-item"><span class="skeleton w-100" style="height:160px;"></span></li></ul>
+                        <div class="panel-foot"><span id="countLabel">&nbsp;</span></div>
+                    </section>
+                </div>
             </div>
-        </div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
 <script>
-let allRules = [];
-requireAuth('admin');
-loadRules();
+let rules = null;             // null = still loading
+let domainFilter = 'all';
+let editingId = null;
+
+function paintForm() {
+    document.getElementById('ruleFormTitle').textContent = editingId ? t('edit_rule', 'Edit Rule') : t('add_new_rule', 'Add New Rule');
+    document.getElementById('ruleSaveLabel').textContent = editingId ? t('btn_update_rule', 'Update Rule') : t('btn_add_rule', 'Add Rule');
+    document.getElementById('ruleCancelBtn').hidden = !editingId;
+}
+
+function resetForm() {
+    editingId = null;
+    ['ruleDomain', 'ruleTitle', 'ruleDescription'].forEach(id => { document.getElementById(id).value = ''; });
+    formAlert('ruleFormAlert', '');
+    paintForm();
+}
+
+function render() {
+    paintForm();
+    if (rules === null) return;
+
+    const counts = {};
+    rules.forEach(r => { counts[r.domain] = (counts[r.domain] || 0) + 1; });
+    const domains = Object.keys(counts).sort();
+    if (domainFilter !== 'all' && !counts[domainFilter]) domainFilter = 'all';
+
+    document.getElementById('domainList').innerHTML = domains.map(d => `<option value="${esc(d)}"></option>`).join('');
+    document.getElementById('domainFilters').innerHTML =
+        `<button type="button" class="filter-chip${domainFilter === 'all' ? ' active' : ''}" aria-pressed="${domainFilter === 'all'}" data-filter="all">${esc(t('filter_all', 'All'))}<span class="n">${rules.length}</span></button>` +
+        domains.map(d => `<button type="button" class="filter-chip${domainFilter === d ? ' active' : ''}" aria-pressed="${domainFilter === d}" data-filter="${esc(d)}">${esc(trCategory(d))}<span class="n">${counts[d]}</span></button>`).join('');
+
+    const term = document.getElementById('searchInput').value.trim().toLowerCase();
+    const rows = rules.filter(r =>
+        (domainFilter === 'all' || r.domain === domainFilter) &&
+        (!term || [r.domain, r.title, r.description].some(v => (v || '').toLowerCase().includes(term))));
+
+    const list = document.getElementById('rulesList');
+    if (!rows.length) {
+        const none = !rules.length;
+        list.innerHTML = `<li><div class="empty"><div class="ico"><i class="bi ${none ? 'bi-diagram-3' : 'bi-search'}"></i></div>
+            <h4>${esc(none ? t('no_rules_yet', 'No rules yet') : t('no_rules_found', 'No rules found'))}</h4>
+            <p>${esc(none ? t('add_first_rule', 'Add your first rule using the form on the left') : t('adjust_search_filters', 'Try adjusting your search or filters'))}</p></div></li>`;
+    } else {
+        list.innerHTML = rows.map(r => `
+            <li class="row-item">
+                <div class="body">
+                    <div class="title">${esc(trCareer(r.title))} <span class="chip chip-brand ms-1">${esc(trCategory(r.domain))}</span></div>
+                    ${r.description ? `<div class="desc">${esc(r.description)}</div>` : ''}
+                </div>
+                <div class="tools">
+                    <button class="icon-btn" type="button" data-edit="${r.id}" title="${esc(t('btn_edit', 'Edit'))}" aria-label="${esc(t('btn_edit', 'Edit'))}"><i class="bi bi-pencil"></i></button>
+                    <button class="icon-btn danger" type="button" data-delete="${r.id}" title="${esc(t('btn_delete', 'Delete'))}" aria-label="${esc(t('btn_delete', 'Delete'))}"><i class="bi bi-trash3"></i></button>
+                </div>
+            </li>`).join('');
+    }
+    document.getElementById('countLabel').textContent = `${rows.length} / ${rules.length} · ${t('total_rules', 'Total Rules')}`;
+}
 
 async function loadRules() {
     try {
-        const res = await apiFetch('/api/rules');
-        allRules = await res.json();
-        renderRules(allRules);
-    } catch(e) { document.getElementById('rulesContainer').innerHTML = '<p class="text-danger p-3">Error loading rules.</p>'; }
+        const { ok, data } = await apiJson('/api/rules');
+        if (!ok) throw new Error('load failed');
+        rules = data;
+        render();
+    } catch (e) {
+        document.getElementById('rulesList').innerHTML = `<li><div class="empty"><div class="ico"><i class="bi bi-exclamation-triangle"></i></div><h4>${esc(t('error_loading_rules', 'Error loading rules'))}</h4></div></li>`;
+    }
 }
 
-function renderRules(rules) {
-    const container = document.getElementById('rulesContainer');
-    if (!rules.length) { container.innerHTML = '<p class="text-muted text-center py-4">No rules yet.</p>'; return; }
-    container.innerHTML = `<div class="list-group list-group-flush">${rules.map(r => `
-        <div class="list-group-item rule-item d-flex justify-content-between align-items-start py-3">
-            <div>
-                <span class="badge bg-success-subtle text-success me-2">${r.domain}</span>
-                <strong>${r.title}</strong>
-                ${r.description ? `<div class="text-muted small mt-1">${r.description}</div>` : ''}
-            </div>
-            <div class="d-flex gap-1 ms-2 flex-shrink-0">
-                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" onclick="editRule(${r.id},'${r.domain.replace(/'/g,"\\'")}','${r.title.replace(/'/g,"\\'")}','${(r.description||'').replace(/'/g,"\\'").replace(/\n/g,' ')}')"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteRule(${r.id})"><i class="bi bi-trash"></i></button>
-            </div>
-        </div>`).join('')}</div>`;
-}
-
-function filterRules(term) {
-    renderRules(allRules.filter(r => r.domain.toLowerCase().includes(term.toLowerCase()) || r.title.toLowerCase().includes(term.toLowerCase())));
-}
-
-function editRule(id, domain, title, description) {
-    document.getElementById('ruleId').value = id;
-    document.getElementById('ruleDomain').value = domain;
-    document.getElementById('ruleTitle').value = title;
-    document.getElementById('ruleDescription').value = description;
-    document.getElementById('ruleFormTitle').textContent = 'Edit Rule';
-    document.getElementById('ruleSaveBtn').textContent = 'Update Rule';
-    document.getElementById('ruleCancelBtn').style.display = '';
-}
-
-function resetRuleForm() {
-    ['ruleId','ruleDomain','ruleTitle','ruleDescription'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('ruleFormTitle').textContent = 'Add New Rule';
-    document.getElementById('ruleSaveBtn').textContent = 'Add Rule';
-    document.getElementById('ruleCancelBtn').style.display = 'none';
-    document.getElementById('ruleFormAlert').innerHTML = '';
-}
-
-async function saveRule() {
-    const id = document.getElementById('ruleId').value;
+document.getElementById('ruleForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
     const domain = document.getElementById('ruleDomain').value.trim();
     const title = document.getElementById('ruleTitle').value.trim();
     const description = document.getElementById('ruleDescription').value.trim();
-    if (!domain || !title) { document.getElementById('ruleFormAlert').innerHTML = '<div class="alert alert-danger py-2">Domain and title are required.</div>'; return; }
-    try {
-        const url = id ? `/api/rules/${id}` : '/api/rules';
-        const method = id ? 'PUT' : 'POST';
-        const res = await apiFetch(url, { method, body: JSON.stringify({ domain, title, description }) });
-        const data = await res.json();
-        if (data.id || data.success) { resetRuleForm(); loadRules(); }
-        else { document.getElementById('ruleFormAlert').innerHTML = `<div class="alert alert-danger py-2">${data.error}</div>`; }
-    } catch(e) { document.getElementById('ruleFormAlert').innerHTML = '<div class="alert alert-danger py-2">Save failed.</div>'; }
-}
+    if (!domain || !title) { formAlert('ruleFormAlert', t('error_rule_required', 'Enter both a field and a career.')); return; }
 
-async function deleteRule(id) {
-    if (!confirm('Delete this rule?')) return;
-    try { await apiFetch(`/api/rules/${id}`, { method: 'DELETE' }); loadRules(); } catch(e) {}
-}
+    await withBusy(document.getElementById('ruleSaveBtn'), async () => {
+        try {
+            const wasEditing = !!editingId;
+            const { ok, data } = await apiJson(editingId ? `/api/rules/${editingId}` : '/api/rules', {
+                method: editingId ? 'PUT' : 'POST',
+                body: JSON.stringify({ domain, title, description })
+            });
+            if (ok && data.id) {
+                resetForm();
+                toast(wasEditing ? t('toast_rule_updated', 'Rule updated successfully') : t('toast_rule_created', 'Rule created successfully'), 'success');
+                loadRules();
+            } else {
+                formAlert('ruleFormAlert', apiError(data, 'Could not save the rule.'));
+            }
+        } catch (e) {
+            formAlert('ruleFormAlert', t('error_connection', 'Could not reach the server. Please try again.'));
+        }
+    });
+});
+
+document.getElementById('rulesList').addEventListener('click', async ev => {
+    const edit = ev.target.closest('[data-edit]');
+    const del = ev.target.closest('[data-delete]');
+    if (edit) {
+        const rule = rules.find(r => r.id === Number(edit.dataset.edit));
+        if (!rule) return;
+        editingId = rule.id;
+        document.getElementById('ruleDomain').value = rule.domain;
+        document.getElementById('ruleTitle').value = rule.title;
+        document.getElementById('ruleDescription').value = rule.description || '';
+        formAlert('ruleFormAlert', '');
+        paintForm();
+        document.getElementById('ruleTitle').focus();
+        document.getElementById('ruleForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (del) {
+        const id = Number(del.dataset.delete);
+        const rule = rules.find(r => r.id === id);
+        const confirmed = await confirmDialog({
+            title: `${t('confirm_delete_rule', 'Are you sure you want to delete')} "${rule ? rule.title : ''}"?`,
+            message: t('confirm_delete_rule_note', 'Students will no longer be recommended this career.'),
+            confirmLabel: t('btn_delete', 'Delete'), danger: true
+        });
+        if (!confirmed) return;
+        try {
+            const { ok, data } = await apiJson(`/api/rules/${id}`, { method: 'DELETE' });
+            if (ok && data.success) {
+                if (editingId === id) resetForm();
+                toast(t('toast_rule_deleted', 'Rule deleted successfully'), 'success');
+                loadRules();
+            } else {
+                toast(apiError(data, 'Could not delete the rule.'), 'danger');
+            }
+        } catch (e) {
+            toast(t('error_connection', 'Could not reach the server. Please try again.'), 'danger');
+        }
+    }
+});
+document.getElementById('domainFilters').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-filter]');
+    if (btn) { domainFilter = btn.dataset.filter; render(); }
+});
+document.getElementById('searchInput').addEventListener('input', render);
+window.addEventListener('languageChanged', render);
+
+startPage({ role: 'admin', active: 'rules', titleKey: 'nav_business_rules', title: 'Business Rules' })
+    .then(auth => { if (auth) loadRules(); });
 </script>
 </body>
 </html>

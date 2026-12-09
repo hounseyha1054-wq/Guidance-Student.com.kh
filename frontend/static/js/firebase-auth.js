@@ -34,14 +34,14 @@ let isProcessingAuth = false;
 function showButtonLoading(btn, text) {
     if (!btn) return;
     btn.disabled = true;
-    btn.dataset.originalHtml = btn.innerHTML;
+    if (!btn.dataset.originalHtml) btn.dataset.originalHtml = btn.innerHTML;
     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status"></span>${text}`;
 }
 
 function resetButton(btn) {
     if (!btn) return;
     btn.disabled = false;
-    btn.innerHTML = btn.dataset.originalHtml || '<i class="bi bi-google text-danger me-2"></i>Continue with Google';
+    if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
 }
 
 /**
@@ -180,6 +180,7 @@ async function sendFirebaseUserToBackend(user) {
         } else {
             sessionStorage.removeItem('pending_google_login');
             hideRedirectProgress();
+            resetButton(document.getElementById('googleLoginBtn'));
             showAuthAlert(data.message || 'Authentication error from server.', 'danger');
             isProcessingAuth = false;
         }
@@ -187,6 +188,7 @@ async function sendFirebaseUserToBackend(user) {
         sessionStorage.removeItem('pending_google_login');
         hideRedirectProgress();
         console.error('Backend Auth Sync Error:', err);
+        resetButton(document.getElementById('googleLoginBtn'));
         showAuthAlert('Failed to connect with application server. Please try again.', 'danger');
         isProcessingAuth = false;
     }
@@ -288,21 +290,17 @@ function showAuthAlert(message, type = 'danger') {
     if (!alertDiv) {
         alertDiv = document.createElement('div');
         alertDiv.id = 'firebaseErrorAlert';
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+        alertDiv.className = `alert alert-${type} mb-3`;
         const form = document.getElementById('loginForm') || document.getElementById('registerForm');
         if (form && form.parentNode) {
             form.parentNode.insertBefore(alertDiv, form);
         }
     } else {
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+        alertDiv.className = `alert alert-${type} mb-3`;
     }
 
-    alertDiv.innerHTML = `
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    `;
-    alertDiv.style.display = 'block';
+    alertDiv.innerHTML = `<i class="bi bi-exclamation-triangle-fill"></i><div class="flex-grow-1">${message}</div>`;
+    alertDiv.style.display = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

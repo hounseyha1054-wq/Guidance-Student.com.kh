@@ -12,7 +12,8 @@ function careerCardHtml(title, career, opts) {
     const facts = [];
     if (career && career.min_salary && career.max_salary) {
         facts.push(`<div class="career-fact"><div class="k">${esc(t('estimated_salary', 'ESTIMATED SALARY RANGE'))}</div>
-            <div class="v">$${Number(career.min_salary).toLocaleString('en-US')} – $${Number(career.max_salary).toLocaleString('en-US')} <span class="fw-normal text-muted small">${esc(t('per_year', '/ year'))}</span></div></div>`);
+            <div class="v">$${Number(career.min_salary).toLocaleString('en-US')} – $${Number(career.max_salary).toLocaleString('en-US')} <span class="fw-normal text-muted small">${esc(t('per_year', '/ year'))}</span></div>
+            <div class="text-muted small mt-1">≈ $${Math.round(career.min_salary / 12).toLocaleString('en-US')} – $${Math.round(career.max_salary / 12).toLocaleString('en-US')} ${esc(t('per_month', '/ month'))} · ${esc(t('salary_note_kh', 'Typical pay in Cambodia'))}</div></div>`);
     }
     if (primary && career && career.education_requirements) {
         facts.push(`<div class="career-fact"><div class="k">${esc(t('education_label', 'Education'))}</div><div class="v fw-semibold" style="font-size:.875rem;">${esc(career.education_requirements)}</div></div>`);

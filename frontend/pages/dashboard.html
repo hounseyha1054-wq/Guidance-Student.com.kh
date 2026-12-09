@@ -2,322 +2,242 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Career Guidance System</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <link rel="stylesheet" href="../static/css/dashboard.css">
-    <style>
-        body { font-family:'Plus Jakarta Sans',sans-serif; background:#f8fafc; transition:var(--theme-transition); }
-        .sidebar { width:260px; min-height:100vh; background:#1e2a3a; color:white; position:fixed; left:0; top:0; z-index:1000; transition:all .3s; padding-top:0; }
-        .sidebar-brand { padding:1.5rem; font-size:1.2rem; font-weight:700; border-bottom:1px solid rgba(255,255,255,.1); display:flex; align-items:center; gap:.75rem; }
-        .sidebar-nav .nav-link { color:rgba(255,255,255,.75); padding:.75rem 1.5rem; border-radius:0; display:flex; align-items:center; gap:.75rem; transition:all .2s; font-weight:500; }
-        .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { color:white; background:rgba(255,255,255,.1); }
-        .sidebar-nav .nav-link i { width:20px; }
-        .nav-section { padding:.75rem 1.5rem .4rem; color:rgba(255,255,255,.4); font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
-        .main-content { margin-left:260px; min-height:100vh; }
-        .top-bar { background:white; border-bottom:1px solid #e2e8f0; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-        .content-area { padding:1.5rem; }
-        .stat-card { background:white; border-radius:16px; padding:1.5rem; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(0,0,0,.04); transition:all .25s; }
-        .stat-card:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
-        .stat-icon { width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
-        .table-card { background:white; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.04); }
-        .table-card-header { padding:1.25rem 1.5rem; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; }
-        .badge-completed { background:#d1fae5; color:#065f46; }
-        .badge-pending { background:#fef3c7; color:#92400e; }
-        @media(max-width:991px){ .sidebar{transform:translateX(-100%);} .main-content{margin-left:0;} .sidebar.show{transform:translateX(0);} }
-        .sidebar-collapsed .sidebar{width:72px;}
-        .sidebar-collapsed .sidebar .sidebar-brand span, .sidebar-collapsed .sidebar .nav-section, .sidebar-collapsed .sidebar .nav-link span{display:none;}
-        .sidebar-collapsed .main-content{margin-left:72px;}
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M20 12l-2.4 5.6L12 20l2.4-5.6z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<!-- Sidebar -->
-<div class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-        <i class="bi bi-compass-fill text-primary fs-4"></i>
-        <span data-i18n="brand_name">CareerCompass</span>
-    </div>
-    <nav class="sidebar-nav mt-2">
-        <div class="nav-section" data-i18n="admin_main_menu">Main Menu</div>
-        <a href="/dashboard" class="nav-link active"><i class="bi bi-grid-fill"></i><span data-i18n="nav_dashboard_overview">Dashboard Overview</span></a>
-        <a href="/all-employees" class="nav-link"><i class="bi bi-people-fill"></i><span data-i18n="nav_enrolled_students">Enrolled Students</span></a>
-        <div class="nav-section" data-i18n="nav_knowledge_base">Knowledge Base</div>
-        <a href="/manage-facts" class="nav-link"><i class="bi bi-database-fill"></i><span data-i18n="nav_manage_facts">Manage Facts</span></a>
-        <a href="/manage-rules" class="nav-link"><i class="bi bi-diagram-3-fill"></i><span data-i18n="nav_business_rules">Business Rules</span></a>
-        <a href="/questionnaires" class="nav-link"><i class="bi bi-clipboard-check-fill"></i><span data-i18n="nav_questionnaires">Questionnaires</span></a>
-        <div class="nav-section" data-i18n="nav_audit">System &amp; Audit</div>
-        <a href="#" class="nav-link" onclick="exportActivities()"><i class="bi bi-file-earmark-spreadsheet"></i><span data-i18n="nav_export_csv">Export CSV Logs</span></a>
-        <div class="nav-section" data-i18n="nav_my_profile">My Profile</div>
-        <a href="/account" class="nav-link"><i class="bi bi-person-circle"></i><span data-i18n="nav_my_profile">My Profile</span></a>
-        <a href="#" class="nav-link text-danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Log Out</span></a>
-    </nav>
-</div>
-
-<!-- Main Content -->
-<div class="main-content" id="mainContent">
-    <div class="top-bar">
-        <div class="d-flex align-items-center gap-3">
-            <button class="btn btn-sm btn-light border" onclick="toggleSidebar()" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
-            <div>
-                <div class="fw-bold" data-i18n="exec_dashboard_title">Executive Dashboard</div>
-                <div class="text-muted small" data-i18n="exec_dashboard_sub">Student Career Guidance & Inference System</div>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown">
-                <button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2">
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('en')"><span>🇺🇸</span> English</button></li>
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('kh')"><span>🇰🇭</span> ភាសាខ្មែរ</button></li>
-                </ul>
-            </div>
-            <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#addStudentModal"><i class="bi bi-person-plus me-1"></i><span data-i18n="btn_add_student">Add Student</span></button>
-        </div>
-    </div>
-
-    <div class="content-area">
-        <!-- Stat Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-3">
-                <div class="stat-card">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div><div class="text-muted small fw-bold text-uppercase" data-i18n="stat_total_students">Total Students</div><div class="fw-bold fs-2 mt-1" id="statStudents">-</div></div>
-                        <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="stat-card">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div><div class="text-muted small fw-bold text-uppercase" data-i18n="stat_system_activities">System Activities</div><div class="fw-bold fs-2 mt-1" id="statActivities">-</div></div>
-                        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-activity"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="stat-card">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div><div class="text-muted small fw-bold text-uppercase" data-i18n="stat_knowledge_facts">Knowledge Facts</div><div class="fw-bold fs-2 mt-1" id="statFacts">-</div></div>
-                        <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-database-fill"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="stat-card">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div><div class="text-muted small fw-bold text-uppercase" data-i18n="stat_business_rules">Business Rules</div><div class="fw-bold fs-2 mt-1" id="statRules">-</div></div>
-                        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-diagram-3-fill"></i></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Charts Row -->
-        <div class="row g-3 mb-4">
-            <div class="col-lg-8">
-                <div class="table-card p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="fw-bold" data-i18n="chart_registrations_title">Monthly Student Registrations</div>
-                        <span class="badge bg-primary-subtle text-primary rounded-pill" data-i18n="badge_current_year">Current Year</span>
-                    </div>
-                    <div style="height:220px;"><canvas id="areaChart"></canvas></div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="table-card p-3">
-                    <div class="fw-bold mb-3" data-i18n="chart_careers_title">Recommended Careers</div>
-                    <div style="height:220px;"><canvas id="pieChart"></canvas></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Students Table -->
-        <div class="table-card">
-            <div class="table-card-header">
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <div class="page-head">
                 <div>
-                    <div class="fw-bold" data-i18n="table_students_title">Enrolled Students &amp; Assessment Status</div>
-                    <div class="text-muted small" data-i18n="table_students_sub">Manage candidate assessments, history, and records</div>
+                    <h2 data-i18n="exec_dashboard_title">Executive Dashboard</h2>
+                    <p data-i18n="exec_dashboard_sub">Student Career Guidance &amp; Inference System</p>
                 </div>
-                <div class="d-flex gap-2">
-                    <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search student..." oninput="filterStudents(this.value)" style="width:200px;">
-                    <a href="#" onclick="exportActivities()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Export</a>
+                <div class="actions">
+                    <button class="btn btn-soft" type="button" id="exportBtn" onclick="exportActivities(this)"><i class="bi bi-download"></i><span data-i18n="nav_export_csv">Export CSV Logs</span></button>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addStudentModal"><i class="bi bi-person-plus"></i><span data-i18n="btn_add_student">Add Student</span></button>
                 </div>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th data-i18n="col_student">Student</th>
-                            <th data-i18n="col_status">Status</th>
-                            <th data-i18n="col_career">Career Recommendation</th>
-                            <th data-i18n="col_confidence">Confidence</th>
-                            <th data-i18n="col_total_acts">Activities</th>
-                            <th data-i18n="col_actions">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTableBody">
-                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading students...</td></tr>
-                    </tbody>
-                </table>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-xl-3"><div class="stat">
+                    <div><div class="label" data-i18n="stat_total_students">Total Students</div><div class="value" id="statStudents"><span class="skeleton">000</span></div><div class="hint" id="statStudentsHint">&nbsp;</div></div>
+                    <span class="stat-icon tone-brand"><i class="bi bi-people"></i></span>
+                </div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat">
+                    <div><div class="label" data-i18n="stat_assessments_done">Assessments Completed</div><div class="value" id="statCompleted"><span class="skeleton">000</span></div><div class="hint" id="statCompletedHint">&nbsp;</div></div>
+                    <span class="stat-icon tone-success"><i class="bi bi-clipboard2-check"></i></span>
+                </div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat">
+                    <div><div class="label" data-i18n="stat_system_activities">System Activities</div><div class="value" id="statActivities"><span class="skeleton">000</span></div><div class="hint" data-i18n="stat_activities_hint">Recorded student actions</div></div>
+                    <span class="stat-icon tone-info"><i class="bi bi-activity"></i></span>
+                </div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat">
+                    <div><div class="label" data-i18n="stat_knowledge_facts">Knowledge Facts</div><div class="value" id="statFacts"><span class="skeleton">000</span></div><div class="hint" id="statFactsHint">&nbsp;</div></div>
+                    <span class="stat-icon tone-warning"><i class="bi bi-patch-question"></i></span>
+                </div></div>
             </div>
-        </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-8">
+                    <section class="panel h-100">
+                        <div class="panel-head">
+                            <div><h3 data-i18n="chart_registrations_title">Monthly Student Registrations</h3><p id="chartYear">&nbsp;</p></div>
+                        </div>
+                        <div class="panel-body"><div style="height:260px;"><canvas id="areaChart" role="img" aria-label="Monthly student registrations"></canvas></div></div>
+                    </section>
+                </div>
+                <div class="col-lg-4">
+                    <section class="panel h-100">
+                        <div class="panel-head"><div><h3 data-i18n="chart_categories_title">Results by Career Field</h3><p data-i18n="chart_categories_sub">Students with a recommendation</p></div></div>
+                        <div class="panel-body" id="pieWrap"><div style="height:260px;"><canvas id="pieChart" role="img" aria-label="Recommended career fields"></canvas></div></div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <section class="panel h-100">
+                        <div class="panel-head"><div><h3 data-i18n="chart_careers_title">Recommended Careers</h3><p data-i18n="top_careers_sub">Most frequent recommendations</p></div></div>
+                        <div class="panel-body" id="careerStats"><span class="skeleton" style="height:140px;"></span></div>
+                    </section>
+                </div>
+                <div class="col-lg-7">
+                    <section class="panel h-100">
+                        <div class="panel-head">
+                            <div><h3 data-i18n="recent_students_title">Recently Active Students</h3><p data-i18n="table_students_sub">Manage candidate assessments, history, and records</p></div>
+                            <a class="btn btn-soft btn-sm" href="/all-employees"><span data-i18n="btn_view_all">View all</span><i class="bi bi-arrow-right"></i></a>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr>
+                                    <th data-i18n="col_student">Student</th>
+                                    <th data-i18n="col_career">Career Recommendation</th>
+                                    <th data-i18n="col_last_act">Last Activity</th>
+                                    <th></th>
+                                </tr></thead>
+                                <tbody id="studentTableBody"><tr><td colspan="4"><span class="skeleton" style="height:120px;"></span></td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
 
-<!-- Add Student Modal -->
-<div class="modal fade" id="addStudentModal" tabindex="-1">
+<!-- Add Student -->
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4">
-            <div class="modal-header border-0"><h5 class="modal-title fw-bold" data-i18n="modal_add_student_title">Add Student Candidate</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body px-4">
+        <form class="modal-content" id="addStudentForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="addStudentTitle" data-i18n="modal_add_student_title">Add Student Candidate</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
                 <div id="addStudentAlert"></div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="modal_email_label">Student Email Address</label>
-                    <input type="email" class="form-control" id="newStudentEmail" placeholder="student@email.com">
+                    <label class="form-label" for="newStudentEmail" data-i18n="modal_email_label">Student Email Address</label>
+                    <input type="email" class="form-control" id="newStudentEmail" maxlength="120" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="modal_username_label">Username (optional)</label>
-                    <input type="text" class="form-control" id="newStudentUsername" placeholder="Leave blank to auto-generate">
+                    <label class="form-label" for="newStudentUsername" data-i18n="modal_username_label">Username (optional)</label>
+                    <input type="text" class="form-control" id="newStudentUsername" maxlength="80">
                 </div>
-                <div class="alert alert-info rounded-3 small"><i class="bi bi-info-circle me-2"></i><span data-i18n="modal_default_pwd_info">A random temporary password will be created and shown here once.</span></div>
+                <div class="alert alert-info mb-0"><i class="bi bi-info-circle"></i><div data-i18n="modal_default_pwd_info">A random temporary password will be created and shown here once.</div></div>
             </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal" data-i18n="modal_cancel">Cancel</button>
-                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="createStudent()"><i class="bi bi-person-plus me-1"></i><span data-i18n="btn_create_student">Create Student</span></button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal" data-i18n="btn_close">Close</button>
+                <button type="submit" class="btn btn-primary" id="createStudentBtn"><span data-i18n="btn_create_student">Create Student</span></button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
-<script src="../static/js/dashboard.js"></script>
+<script src="../static/js/students.js"></script>
 <script>
-let allStudents = [];
+let stats = null;
+let students = [];
+let charts = [];
+const SERIES = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#ef4444'];
 
-async function loadPage() {
-    const auth = await requireAuth('admin');
-    if (!auth) return;
-    loadStats();
-    loadStudents();
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function renderStats() {
+    if (!stats) return;
+    const completed = students.filter(s => s.assessment_completed).length;
+    const rate = students.length ? Math.round(100 * completed / students.length) : 0;
+    document.getElementById('statStudents').textContent = stats.total_users.toLocaleString();
+    document.getElementById('statStudentsHint').textContent = t('stat_students_hint', 'Registered student accounts');
+    document.getElementById('statCompleted').textContent = completed.toLocaleString();
+    document.getElementById('statCompletedHint').textContent = `${rate}% ${t('of_students', 'of students')}`;
+    document.getElementById('statActivities').textContent = stats.total_activities.toLocaleString();
+    document.getElementById('statFacts').textContent = stats.total_facts.toLocaleString();
+    document.getElementById('statFactsHint').textContent =
+        `${stats.total_rules} ${t('unit_rules', 'rules')} · ${stats.total_careers} ${t('unit_careers', 'careers')}`;
+    document.getElementById('chartYear').textContent = `${t('badge_current_year', 'Current Year')} · ${new Date().getFullYear()}`;
+
+    const box = document.getElementById('careerStats');
+    box.innerHTML = stats.career_stats.length
+        ? stats.career_stats.slice(0, 6).map(c => `
+            <div class="bar-row">
+                <div class="lbl">${esc(trCareer(c.name))}</div>
+                <div class="val">${c.count} · ${c.percentage}%${c.avg_salary ? ' · ' + esc(c.avg_salary) : ''}</div>
+                <div class="meter thin"><span style="width:${c.percentage}%"></span></div>
+            </div>`).join('')
+        : `<div class="empty"><div class="ico"><i class="bi bi-bar-chart"></i></div><h4>${esc(t('empty_results_title', 'No results yet'))}</h4><p>${esc(t('empty_results_desc', 'Recommendations appear here once students complete the assessment.'))}</p></div>`;
 }
 
-async function loadStats() {
-    try {
-        const res = await apiFetch('/api/admin/stats');
-        const data = await res.json();
-        document.getElementById('statStudents').textContent = data.total_users;
-        document.getElementById('statActivities').textContent = data.total_activities;
-        document.getElementById('statFacts').textContent = data.total_facts;
-        document.getElementById('statRules').textContent = data.total_rules;
-        renderCharts(data);
-    } catch(e) {}
-}
+function renderCharts() {
+    if (!stats || typeof Chart === 'undefined') return;
+    charts.forEach(c => c.destroy());
+    charts = [];
+    const text = cssVar('--muted'), grid = cssVar('--border'), surface = cssVar('--surface');
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = text;
 
-function renderCharts(data) {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
-    s.onload = () => {
-        const ctxA = document.getElementById('areaChart');
-        if (ctxA && data.area_chart) {
-            new Chart(ctxA.getContext('2d'), {
-                type:'line',
-                data:{ labels:data.area_chart.labels, datasets:[{ label:'Registrations', data:data.area_chart.data, fill:true, backgroundColor:'rgba(13,110,253,0.1)', borderColor:'#0d6efd', tension:.4 }]},
-                options:{responsive:true,maintainAspectRatio:false}
-            });
+    charts.push(new Chart(document.getElementById('areaChart'), {
+        type: 'bar',
+        data: { labels: stats.area_chart.labels, datasets: [{ label: t('chart_registrations_series', 'New students'), data: stats.area_chart.data, backgroundColor: '#4f46e5', borderRadius: 6, maxBarThickness: 34 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, border: { color: grid } },
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid }, border: { display: false } }
+            }
         }
-        const ctxP = document.getElementById('pieChart');
-        const catData = data.chart_categories || {};
-        if (ctxP && Object.keys(catData).length) {
-            new Chart(ctxP.getContext('2d'), {
-                type:'doughnut',
-                data:{ labels:Object.keys(catData), datasets:[{ data:Object.values(catData), backgroundColor:['#0d6efd','#198754','#0dcaf0','#ffc107','#6f42c1','#fd7e14'] }]},
-                options:{responsive:true,maintainAspectRatio:false}
-            });
-        }
-    };
-    document.head.appendChild(s);
+    }));
+
+    const cats = stats.chart_categories || {};
+    const wrap = document.getElementById('pieWrap');
+    if (!Object.keys(cats).length) {
+        wrap.innerHTML = `<div class="empty"><div class="ico"><i class="bi bi-pie-chart"></i></div><h4>${esc(t('empty_results_title', 'No results yet'))}</h4><p>${esc(t('empty_results_desc', 'Recommendations appear here once students complete the assessment.'))}</p></div>`;
+        return;
+    }
+    if (!document.getElementById('pieChart')) wrap.innerHTML = '<div style="height:260px;"><canvas id="pieChart" role="img" aria-label="Recommended career fields"></canvas></div>';
+    charts.push(new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(cats).map(trCategory), datasets: [{ data: Object.values(cats), backgroundColor: SERIES, borderColor: surface, borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14 } } } }
+    }));
 }
 
-async function loadStudents() {
-    try {
-        const res = await apiFetch('/api/admin/users');
-        allStudents = await res.json();
-        renderStudents(allStudents);
-    } catch(e) {}
-}
-
-function renderStudents(students) {
+function renderRecent() {
     const tbody = document.getElementById('studentTableBody');
-    if (!students.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted" data-i18n="no_students_found">No students found.</td></tr>'; return; }
-    tbody.innerHTML = students.map(u => `
+    const rows = students.slice(0, 6);
+    if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><div class="ico"><i class="bi bi-people"></i></div><h4>${esc(t('empty_students_title', 'No students yet'))}</h4><p>${esc(t('empty_students_desc', 'Add a student or share the registration page to get started.'))}</p></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = rows.map(u => `
         <tr>
-            <td>
-                <div class="d-flex align-items-center gap-2">
-                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=36" class="rounded-circle" width="36" height="36">
-                    <div><div class="fw-semibold">${esc(u.username)}</div><div class="text-muted small">${esc(u.email)}</div></div>
-                </div>
-            </td>
-            <td><span class="badge ${u.assessment_completed ? 'badge-completed' : 'badge-pending'} rounded-pill">${u.assessment_completed ? 'Completed' : 'Pending'}</span></td>
-            <td>${u.recommended_career ? esc(u.recommended_career) : '<span class="text-muted">-</span>'}</td>
-            <td>${u.confidence_score ? u.confidence_score + '%' : '-'}</td>
-            <td>${u.activity_count || 0}</td>
-            <td>
-                <div class="d-flex gap-1">
-                    <a href="#" class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="viewActivities(${u.id})"><i class="bi bi-eye"></i></a>
-                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteStudent(${u.id},${esc(JSON.stringify(u.username))})"><i class="bi bi-trash"></i></button>
-                </div>
-            </td>
+            <td>${studentCell(u)}</td>
+            <td>${careerCell(u)}</td>
+            <td class="text-muted">${u.latest_activity ? fmtDate(u.latest_activity.created_at) : '—'}</td>
+            <td class="actions"><a class="icon-btn" href="/user-activities?id=${u.id}" title="${esc(t('btn_view_activity', 'View activity'))}" aria-label="${esc(t('btn_view_activity', 'View activity'))}"><i class="bi bi-chevron-right"></i></a></td>
         </tr>`).join('');
 }
 
-function filterStudents(term) {
-    const filtered = allStudents.filter(u => u.username.toLowerCase().includes(term.toLowerCase()) || u.email.toLowerCase().includes(term.toLowerCase()));
-    renderStudents(filtered);
-}
+function renderAll() { renderStats(); renderCharts(); renderRecent(); }
 
-function viewActivities(userId) { window.location.href = `/user-activities?id=${userId}`; }
-
-async function deleteStudent(userId, username) {
-    if (!confirm(`Are you sure you want to delete student "${username}"? All associated data will be removed.`)) return;
+async function loadData() {
     try {
-        const res = await apiFetch(`/api/users/${userId}`, { method: 'DELETE' });
-        const data = await res.json();
-        if (data.success) { loadStudents(); }
-        else alert(data.error || 'Delete failed.');
-    } catch(e) { alert('Error deleting student.'); }
+        const [s, u] = await Promise.all([apiJson('/api/admin/stats'), apiJson('/api/admin/users')]);
+        if (!s.ok || !u.ok) throw new Error('load failed');
+        stats = s.data;
+        students = u.data;
+        renderAll();
+    } catch (e) {
+        toast(t('error_load', 'Could not load the data. Please refresh the page.'), 'danger');
+    }
 }
 
-async function createStudent() {
-    const email = document.getElementById('newStudentEmail').value.trim();
-    const username = document.getElementById('newStudentUsername').value.trim();
-    if (!email) { document.getElementById('addStudentAlert').innerHTML = '<div class="alert alert-danger">Email is required.</div>'; return; }
-    try {
-        const res = await apiFetch('/api/admin/create-student', { method:'POST', body: JSON.stringify({ email, username }) });
-        const data = await res.json();
-        if (data.success) {
-            // Keep the modal open: the temporary password is shown only once.
-            document.getElementById('addStudentAlert').innerHTML = `<div class="alert alert-success">
-                Student <strong>${esc(data.user.username)}</strong> created.<br>
-                Temporary password: <code class="user-select-all fs-6">${esc(data.temp_password)}</code><br>
-                <span class="small">Copy it now. It will not be shown again.</span></div>`;
-            document.getElementById('newStudentEmail').value = '';
-            document.getElementById('newStudentUsername').value = '';
-            loadStudents();
-        } else { document.getElementById('addStudentAlert').innerHTML = `<div class="alert alert-danger">${esc(data.error)}</div>`; }
-    } catch(e) { document.getElementById('addStudentAlert').innerHTML = '<div class="alert alert-danger">Error creating student.</div>'; }
-}
+document.getElementById('addStudentForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    createStudent('newStudentEmail', 'newStudentUsername', 'addStudentAlert', document.getElementById('createStudentBtn'), loadData);
+});
+document.getElementById('addStudentModal').addEventListener('hidden.bs.modal', () => formAlert('addStudentAlert', ''));
 
-function exportActivities() { window.open(API_BASE + '/api/admin/export-activities', '_blank'); }
-function toggleSidebar() { document.body.classList.toggle('sidebar-collapsed'); }
+window.addEventListener('languageChanged', renderAll);
+new MutationObserver(renderCharts).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-loadPage();
+startPage({ role: 'admin', active: 'dashboard', titleKey: 'nav_dashboard_overview', title: 'Dashboard Overview' })
+    .then(auth => { if (auth) loadData(); });
 </script>
 </body>
 </html>

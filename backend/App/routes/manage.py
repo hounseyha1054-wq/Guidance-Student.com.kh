@@ -3,7 +3,9 @@ manage.py — Knowledge base, assessment, and admin management API routes (no HT
 """
 
 from flask import Blueprint, request, jsonify, session
+import re
 import secrets
+from sqlalchemy import func
 from ..security import login_required, admin_required, current_user
 from ..model.fact import Fact
 from ..model.rule import Rule
@@ -183,8 +185,7 @@ def get_assessment_questions():
     questions = []
     idx = 1
 
-    facts = Fact.query.join(User).filter(User.is_admin == True).all()
-    for fact in facts:
+    for fact in _assessment_facts():
         clean_content = fact.content.strip()
         norm_content = clean_content.lower().rstrip('?.,!').strip()
         cat_clean = fact.category.strip()
@@ -197,6 +198,7 @@ def get_assessment_questions():
 
         questions.append({
             'id': idx,
+            'fact_id': fact.id,
             'question': q_en,
             'question_en': q_en,
             'question_kh': q_kh,
@@ -213,45 +215,191 @@ def get_assessment_questions():
     return jsonify(questions), 200
 
 
-@manage_bp.route('/api/save-assessment', methods=['POST'])
+# ─── Inference engine ─────────────────────────────────────────────────────────
+# Facts are the yes/no questions, grouped by category.
+# Rules map a domain (= category) to a career and describe which interests lead to it.
+# The result is always computed here, never in the browser.
+
+_STOPWORDS = {
+    'user', 'answers', 'answer', 'recommend', 'enjoy', 'interested', 'comfortable',
+    'working', 'work', 'with', 'your', 'about', 'using', 'make', 'from', 'that',
+    'this', 'have', 'does', 'long', 'hours', 'other', 'others', 'people', 'how',
+    'and', 'the', 'for', 'you', 'are', 'yes', 'not', 'new', 'tools', 'tool',
+}
+
+
+def _stem(word):
+    for suffix in ('ing', 'es', 'ed', 's', 'e'):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word[:-len(suffix)]
+    return word
+
+
+def _keywords(text):
+    words = re.findall(r"[a-z]+", (text or '').lower())
+    return {_stem(w) for w in words if len(w) >= 3 and w not in _STOPWORDS}
+
+
+def _rule_keywords(rule):
+    """Keywords of the condition part of a rule: '... YES to a, b and c → Recommend X'."""
+    desc = rule.description or ''
+    match = re.search(r"yes to(.*?)(?:→|->|=>|recommend|$)", desc, flags=re.IGNORECASE | re.DOTALL)
+    condition = match.group(1) if match and match.group(1).strip() else desc
+    return _keywords(condition) or _keywords(rule.title)
+
+
+def _assessment_facts():
+    return (Fact.query.join(User, User.id == Fact.user_id)
+            .filter(User.is_admin == True)  # noqa: E712
+            .order_by(Fact.id).all())
+
+
+def _rank_careers(domain, yes_facts, rules):
+    """
+    Order the careers of one domain by how well the student's YES answers support them.
+
+    A YES answer supports a rule when the question shares a keyword with the rule's
+    condition. An answer that supports several careers is split between them, so a
+    rule with broad wording does not win just by matching everything.
+    """
+    domain_rules = [r for r in rules if (r.domain or '').strip().lower() == domain.lower()]
+    wanted = {r.id: _rule_keywords(r) for r in domain_rules}
+    score = {r.id: 0.0 for r in domain_rules}
+    matched = {r.id: set() for r in domain_rules}
+
+    for fact in yes_facts:
+        words = _keywords(fact.content)
+        supported = [r for r in domain_rules if wanted[r.id] & words]
+        for r in supported:
+            score[r.id] += 1.0 / len(supported)
+            matched[r.id] |= wanted[r.id] & words
+
+    # Best supported first, then more distinct matched interests, then the older rule.
+    ranked = sorted(domain_rules, key=lambda r: (round(score[r.id], 6), len(matched[r.id]), -r.id), reverse=True)
+    return [r.title.strip() for r in ranked]
+
+
+def infer_careers(facts, answers, rules):
+    """
+    facts:   list of Fact (the questions)
+    answers: {fact_id: True/False}
+    rules:   list of Rule
+    Returns a dict with primary/secondary career, confidence and per-category scores.
+    """
+    categories = {}
+    for f in facts:
+        key = (f.category or 'General').strip()
+        bucket = categories.setdefault(key.lower(), {'category': key, 'yes': 0, 'total': 0, 'yes_facts': []})
+        bucket['total'] += 1
+        if answers.get(f.id):
+            bucket['yes'] += 1
+            bucket['yes_facts'].append(f)
+
+    scores = sorted(
+        categories.values(),
+        key=lambda b: (b['yes'] / b['total'], b['yes']),
+        reverse=True,
+    )
+    category_scores = [{
+        'category': b['category'], 'yes': b['yes'], 'total': b['total'],
+        'percent': round(100 * b['yes'] / b['total']),
+    } for b in scores]
+
+    if not scores or scores[0]['yes'] == 0:
+        return {'primary_career': None, 'secondary_career': None, 'confidence': 0,
+                'primary_category': None, 'category_scores': category_scores}
+
+    top = scores[0]
+    top_careers = _rank_careers(top['category'], top['yes_facts'], rules) or [top['category']]
+    primary = top_careers[0]
+
+    secondary = None
+    if len(scores) > 1 and scores[1]['yes'] > 0:
+        second = scores[1]
+        second_careers = _rank_careers(second['category'], second['yes_facts'], rules) or [second['category']]
+        secondary = second_careers[0]
+    elif len(top_careers) > 1:
+        secondary = top_careers[1]
+
+    return {
+        'primary_career': primary,
+        'secondary_career': secondary,
+        'confidence': round(100 * top['yes'] / top['total']),
+        'primary_category': top['category'],
+        'category_scores': category_scores,
+    }
+
+
+def _find_career(title):
+    if not title:
+        return None
+    return Career.query.filter(func.lower(Career.title) == title.strip().lower()).first()
+
+
+@manage_bp.route('/api/submit-assessment', methods=['POST'])
 @login_required
-def save_assessment():
+def submit_assessment():
+    """Score the student's answers on the server, save the result and return it."""
     from datetime import datetime
     from ..model.activity import UserActivity
 
-    user_id = session['user_id']
-    data = request.get_json() or {}
-
-    primary_career = str(data.get('primary_career') or '').strip()[:120]
-    secondary_career = str(data.get('secondary_career') or '').strip()[:120] or None
-    try:
-        confidence = max(0, min(100, int(data.get('confidence') or 0)))
-    except (TypeError, ValueError):
-        confidence = 0
-
-    if not primary_career:
-        return jsonify({'error': 'primary_career required'}), 400
-
-    user = User.query.get(user_id)
+    user = current_user()
     if not user:
-        return jsonify({'error': 'User not found'}), 404
+        return jsonify({'success': False, 'error': 'User not found'}), 404
 
-    user.recommended_career = primary_career
-    user.secondary_career = secondary_career
-    user.confidence_score = confidence
+    data = request.get_json() or {}
+    raw_answers = data.get('answers')
+    if not isinstance(raw_answers, dict) or not raw_answers:
+        return jsonify({'success': False, 'error': 'answers are required'}), 400
+
+    facts = _assessment_facts()
+    if not facts:
+        return jsonify({'success': False, 'error': 'No assessment questions are available yet.'}), 400
+
+    answers = {}
+    for key, value in raw_answers.items():
+        try:
+            fact_id = int(key)
+        except (TypeError, ValueError):
+            continue
+        answers[fact_id] = str(value).strip().lower() in ('yes', 'true', '1')
+
+    missing = [f.id for f in facts if f.id not in answers]
+    if missing:
+        return jsonify({'success': False, 'error': 'Please answer every question.',
+                        'missing': missing}), 400
+
+    result = infer_careers(facts, answers, Rule.query.all())
+    if not result['primary_career']:
+        return jsonify({
+            'success': False,
+            'error': 'You answered "No" to every question, so no career could be recommended. '
+                     'Please retake the assessment.',
+            'result': result,
+        }), 422
+
+    user.recommended_career = result['primary_career'][:120]
+    user.secondary_career = (result['secondary_career'] or '')[:120] or None
+    user.confidence_score = result['confidence']
     user.assessment_completed = True
     user.last_assessment = datetime.utcnow()
 
-    activity = UserActivity(
-        user_id=user_id,
+    db.session.add(UserActivity(
+        user_id=user.id,
         activity_type='assessment_completed',
-        description=f"Career Assessment completed - Recommended: {primary_career}, Secondary: {secondary_career}",
-        score=confidence
-    )
-    db.session.add(activity)
+        description=(f"Career assessment completed. Recommended: {result['primary_career']}"
+                     + (f", secondary: {result['secondary_career']}" if result['secondary_career'] else '')),
+        score=result['confidence'],
+        additional_data={'category_scores': result['category_scores']},
+    ))
     db.session.commit()
 
-    return jsonify({'success': True, 'message': 'Assessment saved successfully', 'user': user.to_dict()}), 200
+    primary = _find_career(result['primary_career'])
+    secondary = _find_career(result['secondary_career'])
+    result['career'] = primary.to_dict() if primary else None
+    result['secondary'] = secondary.to_dict() if secondary else None
+
+    return jsonify({'success': True, 'result': result, 'user': user.to_dict()}), 200
 
 
 @manage_bp.route('/api/user-profile', methods=['GET'])

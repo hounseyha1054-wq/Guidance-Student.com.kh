@@ -1,134 +1,220 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Facts - Career Guidance</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>body{background:#f8fafc;font-family:'Segoe UI',sans-serif;} .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);} .fact-item{transition:all .2s;} .fact-item:hover{background:#f8faff;}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Facts · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M20 12l-2.4 5.6L12 20l2.4-5.6z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/dashboard" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span data-i18n="brand_name">CareerCompass</span></a>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown"><button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button><ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2"><li><button class="dropdown-item" onclick="setLanguage('en')">🇺🇸 English</button></li><li><button class="dropdown-item" onclick="setLanguage('kh')">🇰🇭 ខ្មែរ</button></li></ul></div>
-            <a href="/dashboard" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left me-1"></i><span data-i18n="btn_back_dashboard">Back</span></a>
-        </div>
-    </div>
-</nav>
-<div class="container my-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div><h3 class="fw-bold mb-0" data-i18n="manage_facts_title">Manage Facts</h3><p class="text-muted mb-0" data-i18n="manage_facts_subtitle">Create and manage educational facts for students</p></div>
-        <a href="/manage-rules" class="btn btn-outline-primary rounded-pill px-3"><i class="bi bi-diagram-3 me-1"></i><span data-i18n="btn_goto_rules">Go to Rules</span></a>
-    </div>
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card p-4">
-                <h6 class="fw-bold mb-3" id="factFormTitle" data-i18n="add_new_fact">Add New Fact</h6>
-                <div id="factFormAlert"></div>
-                <input type="hidden" id="factId">
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="label_category">Category</label>
-                    <input type="text" class="form-control" id="factCategory" placeholder="e.g., Technology, Business">
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2 data-i18n="manage_facts_title">Manage Facts</h2>
+                    <p data-i18n="facts_explainer">Each fact is one yes/no question in the student assessment. Its category decides which career field a “Yes” counts towards.</p>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" data-i18n="label_fact_content">Fact Content (the question)</label>
-                    <textarea class="form-control" id="factContent" rows="3" placeholder="e.g., Do you enjoy writing or reading code?"></textarea>
-                </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-primary rounded-pill px-4" onclick="saveFact()" id="factSaveBtn" data-i18n="btn_add_fact">Add Fact</button>
-                    <button class="btn btn-light rounded-pill px-4" onclick="resetFactForm()" id="factCancelBtn" style="display:none;" data-i18n="btn_cancel">Cancel</button>
+                <div class="actions">
+                    <a class="btn btn-soft" href="/questionnaires"><i class="bi bi-eye"></i><span data-i18n="btn_preview_questions">Preview questionnaire</span></a>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0" data-i18n="all_facts">All Facts</h6>
-                    <input type="text" class="form-control form-control-sm w-auto" id="factsSearch" placeholder="Search..." oninput="filterFacts(this.value)">
+
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <form class="panel" id="factForm" novalidate style="position:sticky; top:calc(var(--topbar-h) + 1.5rem);">
+                        <div class="panel-head"><h3 id="factFormTitle">Add New Fact</h3></div>
+                        <div class="panel-body">
+                            <div id="factFormAlert"></div>
+                            <div class="mb-3">
+                                <label class="form-label" for="factCategory" data-i18n="label_category_short">Category</label>
+                                <input type="text" class="form-control" id="factCategory" list="categoryList" maxlength="80" placeholder="Technology" required>
+                                <datalist id="categoryList"></datalist>
+                                <div class="form-text" data-i18n="category_hint">Use the same name as the rule domain, for example Technology.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="factContent" data-i18n="label_question">Question</label>
+                                <textarea class="form-control" id="factContent" rows="4" maxlength="500" placeholder="Do you enjoy writing or reading code?" required></textarea>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="factSaveBtn"><span id="factSaveLabel">Add Fact</span></button>
+                                <button type="button" class="btn btn-soft" id="factCancelBtn" hidden onclick="resetForm()" data-i18n="btn_cancel">Cancel</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-                <div class="p-3" id="factsContainer"><div class="text-center text-muted py-4">Loading...</div></div>
+
+                <div class="col-lg-8">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div class="filter-chips" id="categoryFilters" role="group" aria-label="Category"></div>
+                            <div class="input-icon" style="flex:1 1 300px; max-width:360px;">
+                                <i class="bi bi-search"></i>
+                                <input type="search" class="form-control form-control-sm" id="searchInput" data-i18n-placeholder="placeholder_search_facts" placeholder="Search facts by category or content..." aria-label="Search">
+                            </div>
+                        </div>
+                        <ul class="row-list" id="factsList"><li class="row-item"><span class="skeleton w-100" style="height:160px;"></span></li></ul>
+                        <div class="panel-foot"><span id="countLabel">&nbsp;</span></div>
+                    </section>
+                </div>
             </div>
-        </div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
 <script>
-let allFacts = [];
-requireAuth('admin');
-loadFacts();
+let facts = null;             // null = still loading
+let categoryFilter = 'all';
+let editingId = null;
+
+function paintForm() {
+    document.getElementById('factFormTitle').textContent = editingId ? t('edit_fact', 'Edit Fact') : t('add_new_fact', 'Add New Fact');
+    document.getElementById('factSaveLabel').textContent = editingId ? t('btn_update_fact', 'Update Fact') : t('btn_add_fact', 'Add Fact');
+    document.getElementById('factCancelBtn').hidden = !editingId;
+}
+
+function resetForm() {
+    editingId = null;
+    document.getElementById('factCategory').value = '';
+    document.getElementById('factContent').value = '';
+    formAlert('factFormAlert', '');
+    paintForm();
+}
+
+function render() {
+    paintForm();
+    if (facts === null) return;
+
+    const counts = {};
+    facts.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+    const categories = Object.keys(counts).sort();
+    if (categoryFilter !== 'all' && !counts[categoryFilter]) categoryFilter = 'all';
+
+    document.getElementById('categoryList').innerHTML = categories.map(c => `<option value="${esc(c)}"></option>`).join('');
+    document.getElementById('categoryFilters').innerHTML =
+        `<button type="button" class="filter-chip${categoryFilter === 'all' ? ' active' : ''}" aria-pressed="${categoryFilter === 'all'}" data-filter="all">${esc(t('filter_all', 'All'))}<span class="n">${facts.length}</span></button>` +
+        categories.map(c => `<button type="button" class="filter-chip${categoryFilter === c ? ' active' : ''}" aria-pressed="${categoryFilter === c}" data-filter="${esc(c)}">${esc(trCategory(c))}<span class="n">${counts[c]}</span></button>`).join('');
+
+    const term = document.getElementById('searchInput').value.trim().toLowerCase();
+    const rows = facts.filter(f =>
+        (categoryFilter === 'all' || f.category === categoryFilter) &&
+        (!term || f.category.toLowerCase().includes(term) || f.content.toLowerCase().includes(term)));
+
+    const list = document.getElementById('factsList');
+    if (!rows.length) {
+        const none = !facts.length;
+        list.innerHTML = `<li><div class="empty"><div class="ico"><i class="bi ${none ? 'bi-patch-question' : 'bi-search'}"></i></div>
+            <h4>${esc(none ? t('no_facts_yet', 'No facts yet') : t('no_facts_found', 'No facts found'))}</h4>
+            <p>${esc(none ? t('add_first_fact', 'Add your first fact using the form on the left') : t('adjust_search_filters', 'Try adjusting your search or filters'))}</p></div></li>`;
+    } else {
+        list.innerHTML = rows.map(f => `
+            <li class="row-item">
+                <div class="body">
+                    <div class="title">${esc(trQuestion(f.content))}</div>
+                    <div class="desc"><span class="chip chip-brand">${esc(trCategory(f.category))}</span></div>
+                </div>
+                <div class="tools">
+                    <button class="icon-btn" type="button" data-edit="${f.id}" title="${esc(t('btn_edit', 'Edit'))}" aria-label="${esc(t('btn_edit', 'Edit'))}"><i class="bi bi-pencil"></i></button>
+                    <button class="icon-btn danger" type="button" data-delete="${f.id}" title="${esc(t('btn_delete', 'Delete'))}" aria-label="${esc(t('btn_delete', 'Delete'))}"><i class="bi bi-trash3"></i></button>
+                </div>
+            </li>`).join('');
+    }
+    document.getElementById('countLabel').textContent = `${rows.length} / ${facts.length} · ${t('total_facts', 'Total Facts')}`;
+}
 
 async function loadFacts() {
     try {
-        const res = await apiFetch('/api/facts');
-        allFacts = await res.json();
-        renderFacts(allFacts);
-    } catch(e) { document.getElementById('factsContainer').innerHTML = '<p class="text-danger p-3">Error loading facts.</p>'; }
+        const { ok, data } = await apiJson('/api/facts');
+        if (!ok) throw new Error('load failed');
+        facts = data;
+        render();
+    } catch (e) {
+        document.getElementById('factsList').innerHTML = `<li><div class="empty"><div class="ico"><i class="bi bi-exclamation-triangle"></i></div><h4>${esc(t('error_loading_facts', 'Error loading facts'))}</h4></div></li>`;
+    }
 }
 
-function renderFacts(facts) {
-    const container = document.getElementById('factsContainer');
-    if (!facts.length) { container.innerHTML = '<p class="text-muted text-center py-4">No facts yet. Add your first fact.</p>'; return; }
-    container.innerHTML = `<div class="list-group list-group-flush">${facts.map(f => `
-        <div class="list-group-item fact-item d-flex justify-content-between align-items-center py-3">
-            <div><span class="badge bg-primary-subtle text-primary me-2">${f.category}</span>${f.content}</div>
-            <div class="d-flex gap-1 ms-2 flex-shrink-0">
-                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" onclick="editFact(${f.id},'${f.category.replace(/'/g,"\\'")}','${f.content.replace(/'/g,"\\'").replace(/\n/g,' ')}')"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteFact(${f.id})"><i class="bi bi-trash"></i></button>
-            </div>
-        </div>`).join('')}</div>`;
-}
-
-function filterFacts(term) {
-    renderFacts(allFacts.filter(f => f.category.toLowerCase().includes(term.toLowerCase()) || f.content.toLowerCase().includes(term.toLowerCase())));
-}
-
-function editFact(id, category, content) {
-    document.getElementById('factId').value = id;
-    document.getElementById('factCategory').value = category;
-    document.getElementById('factContent').value = content;
-    document.getElementById('factFormTitle').textContent = 'Edit Fact';
-    document.getElementById('factSaveBtn').textContent = 'Update Fact';
-    document.getElementById('factCancelBtn').style.display = '';
-}
-
-function resetFactForm() {
-    document.getElementById('factId').value = '';
-    document.getElementById('factCategory').value = '';
-    document.getElementById('factContent').value = '';
-    document.getElementById('factFormTitle').textContent = 'Add New Fact';
-    document.getElementById('factSaveBtn').textContent = 'Add Fact';
-    document.getElementById('factCancelBtn').style.display = 'none';
-    document.getElementById('factFormAlert').innerHTML = '';
-}
-
-async function saveFact() {
-    const id = document.getElementById('factId').value;
+document.getElementById('factForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
     const category = document.getElementById('factCategory').value.trim();
     const content = document.getElementById('factContent').value.trim();
-    if (!category || !content) { document.getElementById('factFormAlert').innerHTML = '<div class="alert alert-danger alert-sm py-2">Category and content are required.</div>'; return; }
-    try {
-        const url = id ? `/api/facts/${id}` : '/api/facts';
-        const method = id ? 'PUT' : 'POST';
-        const res = await apiFetch(url, { method, body: JSON.stringify({ category, content }) });
-        const data = await res.json();
-        if (data.id || data.success) { resetFactForm(); loadFacts(); }
-        else { document.getElementById('factFormAlert').innerHTML = `<div class="alert alert-danger alert-sm py-2">${data.error}</div>`; }
-    } catch(e) { document.getElementById('factFormAlert').innerHTML = '<div class="alert alert-danger alert-sm py-2">Save failed.</div>'; }
-}
+    if (!category || !content) { formAlert('factFormAlert', t('error_fact_required', 'Enter both a category and a question.')); return; }
 
-async function deleteFact(id) {
-    if (!confirm('Delete this fact?')) return;
-    try {
-        await apiFetch(`/api/facts/${id}`, { method: 'DELETE' });
-        loadFacts();
-    } catch(e) {}
-}
+    await withBusy(document.getElementById('factSaveBtn'), async () => {
+        try {
+            const wasEditing = !!editingId;
+            const { ok, data } = await apiJson(editingId ? `/api/facts/${editingId}` : '/api/facts', {
+                method: editingId ? 'PUT' : 'POST',
+                body: JSON.stringify({ category, content })
+            });
+            if (ok && data.id) {
+                resetForm();
+                toast(wasEditing ? t('toast_fact_updated', 'Fact updated successfully') : t('toast_fact_created', 'Fact created successfully'), 'success');
+                loadFacts();
+            } else {
+                formAlert('factFormAlert', apiError(data, 'Could not save the fact.'));
+            }
+        } catch (e) {
+            formAlert('factFormAlert', t('error_connection', 'Could not reach the server. Please try again.'));
+        }
+    });
+});
+
+document.getElementById('factsList').addEventListener('click', async ev => {
+    const edit = ev.target.closest('[data-edit]');
+    const del = ev.target.closest('[data-delete]');
+    if (edit) {
+        const fact = facts.find(f => f.id === Number(edit.dataset.edit));
+        if (!fact) return;
+        editingId = fact.id;
+        document.getElementById('factCategory').value = fact.category;
+        document.getElementById('factContent').value = fact.content;
+        formAlert('factFormAlert', '');
+        paintForm();
+        document.getElementById('factContent').focus();
+        document.getElementById('factForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (del) {
+        const id = Number(del.dataset.delete);
+        const confirmed = await confirmDialog({
+            title: t('confirm_delete_fact_title', 'Delete this fact?'),
+            message: t('confirm_delete_fact', 'Are you sure you want to delete this fact from the knowledge base?'),
+            confirmLabel: t('btn_delete', 'Delete'), danger: true
+        });
+        if (!confirmed) return;
+        try {
+            const { ok, data } = await apiJson(`/api/facts/${id}`, { method: 'DELETE' });
+            if (ok && data.success) {
+                if (editingId === id) resetForm();
+                toast(t('toast_fact_deleted', 'Fact deleted successfully'), 'success');
+                loadFacts();
+            } else {
+                toast(apiError(data, 'Could not delete the fact.'), 'danger');
+            }
+        } catch (e) {
+            toast(t('error_connection', 'Could not reach the server. Please try again.'), 'danger');
+        }
+    }
+});
+document.getElementById('categoryFilters').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-filter]');
+    if (btn) { categoryFilter = btn.dataset.filter; render(); }
+});
+document.getElementById('searchInput').addEventListener('input', render);
+window.addEventListener('languageChanged', render);
+
+startPage({ role: 'admin', active: 'facts', titleKey: 'nav_manage_facts', title: 'Manage Facts' })
+    .then(auth => { if (auth) loadFacts(); });
 </script>
 </body>
 </html>

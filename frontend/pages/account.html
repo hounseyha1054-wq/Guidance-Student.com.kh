@@ -2,388 +2,164 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Portal - Career Guidance System</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../static/css/theme.css">
-    <style>
-        body { background:#f8fafc; font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; transition:var(--theme-transition); }
-        .portal-navbar { background:rgba(255,255,255,.95); backdrop-filter:blur(12px); border-bottom:1px solid rgba(226,232,240,.8); position:sticky; top:0; z-index:1020; padding:.85rem 0; }
-        .hero-banner { background:linear-gradient(135deg,#2b3990 0%,#4361ee 50%,#7209b7 100%); color:white; padding:3rem 0 4rem; border-radius:0 0 32px 32px; }
-        .avatar-img { width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid rgba(255,255,255,.9); box-shadow:0 10px 25px rgba(0,0,0,.2); background:white; }
-        .status-pill { display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .9rem; border-radius:50px; font-size:.85rem; font-weight:600; }
-        .status-pill.completed { background:rgba(16,185,129,.2); color:#6ee7b7; border:1px solid rgba(110,231,183,.3); }
-        .status-pill.pending { background:rgba(245,158,11,.2); color:#fde68a; border:1px solid rgba(253,230,138,.3); }
-        .metric-card { background:white; border-radius:18px; padding:1.5rem; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(15,23,42,.04); transition:all .25s; }
-        .metric-card:hover { transform:translateY(-4px); box-shadow:0 10px 25px rgba(15,23,42,.07); }
-        .portal-card { background:white; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(15,23,42,.04); margin-bottom:1.75rem; overflow:hidden; }
-        .portal-card-header { padding:1.25rem 1.75rem; background:white; border-bottom:1px solid #f1f5f9; }
-        .portal-card-body { padding:1.75rem; }
-        .career-showcase { background:linear-gradient(135deg,#f0f7ff,#e8edff); border:1px solid #c7d7fe; border-radius:16px; padding:1.75rem; }
-        .skill-tag { background:white; color:#4361ee; border:1px solid #dbeafe; font-size:.82rem; font-weight:600; padding:.35rem .75rem; border-radius:8px; display:inline-flex; align-items:center; gap:.35rem; margin-right:.4rem; margin-bottom:.4rem; }
-        .info-group { background:#f8fafc; border:1px solid #f1f5f9; border-radius:14px; padding:1rem 1.25rem; margin-bottom:1rem; }
-        .info-title { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin-bottom:.3rem; }
-        .info-content { font-size:.95rem; font-weight:600; color:#0f172a; }
-        .activity-feed { position:relative; padding-left:28px; }
-        .activity-feed::before { content:''; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:#e2e8f0; }
-        .activity-item { position:relative; padding-bottom:1.5rem; }
-        .activity-dot { position:absolute; left:-28px; top:4px; width:18px; height:18px; border-radius:50%; background:white; border:3px solid #4361ee; }
-        .activity-title { font-size:.95rem; font-weight:700; color:#0f172a; }
-        .activity-meta { font-size:.82rem; color:#64748b; }
-        .btn-modern-primary { background:#4361ee; color:white; font-weight:600; padding:.65rem 1.4rem; border-radius:12px; border:none; display:inline-flex; align-items:center; gap:.5rem; box-shadow:0 4px 14px rgba(67,97,238,.3); transition:all .25s; text-decoration:none; cursor:pointer; }
-        .btn-modern-primary:hover { background:#3a56d4; color:white; transform:translateY(-2px); }
-        .btn-modern-outline { background:white; color:#4361ee; border:1.5px solid #dbeafe; font-weight:600; padding:.65rem 1.4rem; border-radius:12px; display:inline-flex; align-items:center; gap:.5rem; transition:all .25s; text-decoration:none; cursor:pointer; }
-        .btn-modern-outline:hover { background:#edf2ff; transform:translateY(-2px); }
-        @media print { nav,.hero-banner,button,a[href] { display:none !important; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My portal · CareerCompass</title>
+    <script>(function(){try{var t=localStorage.getItem('sg_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.setAttribute('lang',localStorage.getItem('sg_lang')||'en');}catch(e){}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M20 12l-2.4 5.6L12 20l2.4-5.6z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../static/css/app.css">
 </head>
 <body>
-<nav class="portal-navbar">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a href="/account" class="d-flex align-items-center gap-2 text-primary fw-bold text-decoration-none" style="font-size:1.35rem;">
-            <div style="width:42px;height:42px;background:linear-gradient(135deg,#4361ee,#7209b7);color:white;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;box-shadow:0 4px 12px rgba(67,97,238,.3);">
-                <i class="bi bi-compass"></i>
-            </div>
-            <span data-i18n="brand_name">CareerCompass</span>
-        </a>
-        <div class="d-none d-md-flex align-items-center gap-2">
-            <a href="/account" class="btn btn-sm btn-primary rounded-pill px-3"><i class="bi bi-person-badge me-1"></i><span data-i18n="nav_overview">Overview</span></a>
-            <a href="/assessment" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="bi bi-ui-checks me-1"></i><span data-i18n="nav_assessment">Assessment</span></a>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill text-primary"></i></button>
-            <div class="dropdown">
-                <button class="lang-selector-btn dropdown-toggle" data-bs-toggle="dropdown"><span class="lang-btn-text">🇺🇸 EN</span></button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2">
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('en')"><span>🇺🇸</span> English</button></li>
-                    <li><button class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" onclick="setLanguage('kh')"><span>🇰🇭</span> ភាសាខ្មែរ</button></li>
-                </ul>
-            </div>
-            <div class="dropdown ms-1">
-                <button class="btn btn-light d-flex align-items-center gap-2 border px-3 py-2 rounded-pill" id="navAvatarBtn" data-bs-toggle="dropdown">
-                    <img id="navAvatar" src="https://ui-avatars.com/api/?name=User&background=4361ee&color=fff" alt="Avatar" class="rounded-circle" width="28" height="28" style="object-fit:cover;">
-                    <span class="fw-semibold small d-none d-sm-inline" id="navUsername">Loading...</span>
-                    <i class="bi bi-chevron-down text-muted small"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 mt-2 p-2">
-                    <li><div class="px-3 py-2"><div class="fw-bold" id="dropdownName">-</div><div class="text-muted small" id="dropdownEmail">-</div></div></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><button class="dropdown-item rounded-3 py-2" data-bs-toggle="modal" data-bs-target="#editProfileModal"><i class="bi bi-pencil-square me-2 text-primary"></i><span data-i18n="nav_edit_profile">Edit Profile</span></button></li>
-                    <li><button class="dropdown-item rounded-3 py-2 text-danger" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i><span data-i18n="nav_logout">Log Out</span></button></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</nav>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="app-main">
+        <header class="app-topbar" id="appTopbar"></header>
+        <main class="app-content">
+            <section class="hero mb-3" id="hero">
+                <span id="heroAvatar"><span class="avatar xl"></span></span>
+                <div class="grow">
+                    <span id="heroStatus"></span>
+                    <h2><span data-i18n="welcome_back">Welcome back</span>, <span id="heroName">…</span></h2>
+                    <p id="heroMeta">&nbsp;</p>
+                </div>
+                <div class="cta no-print" id="heroCta"></div>
+            </section>
 
-<!-- Hero Banner -->
-<section class="hero-banner">
-    <div class="container">
-        <div class="row align-items-center gy-4">
-            <div class="col-lg-8 d-flex align-items-center gap-4">
-                <div class="position-relative">
-                    <img id="heroAvatar" src="https://ui-avatars.com/api/?name=User&background=4361ee&color=fff&size=160" alt="Profile" class="avatar-img">
-                    <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;border:2px solid white;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#editProfileModal">
-                        <i class="bi bi-camera-fill" style="font-size:.8rem;"></i>
-                    </div>
-                </div>
-                <div>
-                    <div class="mb-2" id="statusPillWrapper"><span class="status-pill pending"><span class="bg-warning rounded-circle" style="width:8px;height:8px;display:inline-block;"></span> <span data-i18n="status_pending">Assessment Pending</span></span></div>
-                    <h1 class="fw-bold mb-1 fs-2"><span data-i18n="welcome_back">Welcome back</span>, <span id="heroName">...</span>!</h1>
-                    <p class="mb-0 opacity-75 small" id="heroMeta">Loading...</p>
-                </div>
-            </div>
-            <div class="col-lg-4 text-lg-end" id="heroActionWrapper">
-                <a href="/assessment" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm text-dark"><i class="bi bi-rocket-takeoff-fill me-1"></i><span data-i18n="launch_assessment">Launch Assessment</span></a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<main class="container my-5 flex-grow-1">
-    <!-- KPI Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-lg-3">
-            <div class="metric-card">
-                <div class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-award-fill"></i></div>
-                <div class="text-muted small fw-bold text-uppercase" data-i18n="kpi_primary_recommendation">Primary Recommendation</div>
-                <div class="fw-bold fs-5 mt-1 text-truncate" id="kpiPrimary">Not Evaluated</div>
-                <div class="text-muted small" data-i18n="based_on_rules">Based on Knowledge Rules</div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="metric-card">
-                <div class="bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-bullseye"></i></div>
-                <div class="text-muted small fw-bold text-uppercase" data-i18n="kpi_confidence_score">Confidence Score</div>
-                <div class="fw-bold fs-5 mt-1" id="kpiConfidence">0%</div>
-                <div class="progress mt-2" style="height:6px;"><div class="progress-bar bg-success" id="kpiConfidenceBar" style="width:0%;"></div></div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="metric-card">
-                <div class="bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-signpost-split-fill"></i></div>
-                <div class="text-muted small fw-bold text-uppercase" data-i18n="kpi_secondary_path">Secondary Path</div>
-                <div class="fw-bold fs-5 mt-1 text-truncate" id="kpiSecondary">None</div>
-                <div class="text-muted small" data-i18n="alternative_option">Alternative Option</div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="metric-card">
-                <div class="bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-calendar2-check-fill"></i></div>
-                <div class="text-muted small fw-bold text-uppercase" data-i18n="kpi_last_evaluation">Last Evaluation</div>
-                <div class="fw-bold fs-5 mt-1" id="kpiLastAssessment">Pending</div>
-                <div class="text-muted small" data-i18n="profile_status_active">Profile Status Active</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <!-- Career Result Card -->
-            <div class="portal-card">
-                <div class="portal-card-header d-flex justify-content-between align-items-center">
-                    <h2 class="fw-bold fs-5 mb-0 d-flex align-items-center gap-2"><i class="bi bi-stars text-primary"></i><span data-i18n="career_guidance_assessment">Career Guidance Assessment</span></h2>
-                    <span class="badge rounded-pill" id="assessmentBadge" style="display:none;">Completed</span>
-                </div>
-                <div class="portal-card-body" id="careerCardBody">
-                    <div class="text-center py-4">
-                        <i class="bi bi-clipboard2-pulse display-4 text-primary opacity-75"></i>
-                        <h4 class="mt-3" data-i18n="no_assessment_title">No Career Assessment Completed Yet</h4>
-                        <p class="text-muted" data-i18n="no_assessment_desc">Answer a series of guided questions to discover your ideal career path.</p>
-                        <a href="/assessment" class="btn-modern-primary mt-2" data-i18n="start_assessment">Start Career Assessment</a>
-                    </div>
-                </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-xl-3"><div class="stat"><div style="min-width:0;"><div class="label" data-i18n="kpi_primary_recommendation">Primary Recommendation</div><div class="value sm" id="kpiPrimary"><span class="skeleton">Career name</span></div><div class="hint" data-i18n="based_on_rules">Based on Knowledge Rules</div></div><span class="stat-icon tone-brand"><i class="bi bi-award"></i></span></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat"><div class="flex-grow-1"><div class="label" data-i18n="kpi_confidence_score">Confidence Score</div><div class="value" id="kpiConfidence"><span class="skeleton">00%</span></div><div class="meter thin success mt-2"><span id="kpiConfidenceBar" style="width:0%"></span></div></div><span class="stat-icon tone-success"><i class="bi bi-bullseye"></i></span></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat"><div style="min-width:0;"><div class="label" data-i18n="kpi_secondary_path">Secondary Path</div><div class="value sm" id="kpiSecondary"><span class="skeleton">Career name</span></div><div class="hint" data-i18n="alternative_option">Alternative Option</div></div><span class="stat-icon tone-info"><i class="bi bi-signpost-split"></i></span></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="stat"><div><div class="label" data-i18n="kpi_last_evaluation">Last Evaluation</div><div class="value sm" id="kpiLast"><span class="skeleton">00 Mon 0000</span></div><div class="hint" id="kpiLastHint">&nbsp;</div></div><span class="stat-icon tone-warning"><i class="bi bi-calendar2-check"></i></span></div></div>
             </div>
 
-            <!-- Personal Info -->
-            <div class="portal-card">
-                <div class="portal-card-header d-flex justify-content-between align-items-center">
-                    <h2 class="fw-bold fs-5 mb-0 d-flex align-items-center gap-2"><i class="bi bi-person-vcard text-primary"></i><span data-i18n="personal_info_title">Personal Profile Information</span></h2>
-                    <button class="btn-modern-outline btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal"><i class="bi bi-pencil me-1"></i><span data-i18n="btn_edit_profile">Edit Profile</span></button>
-                </div>
-                <div class="portal-card-body">
-                    <div class="row g-3">
-                        <div class="col-sm-6"><div class="info-group"><div class="info-title" data-i18n="info_full_name">Full Name</div><div class="info-content" id="infoFullName">-</div></div></div>
-                        <div class="col-sm-6"><div class="info-group"><div class="info-title" data-i18n="info_username">Username</div><div class="info-content" id="infoUsername">-</div></div></div>
-                        <div class="col-sm-6"><div class="info-group"><div class="info-title" data-i18n="info_email">Email Address</div><div class="info-content" id="infoEmail">-</div></div></div>
-                        <div class="col-sm-6"><div class="info-group"><div class="info-title" data-i18n="info_phone">Phone Number</div><div class="info-content" id="infoPhone">-</div></div></div>
-                        <div class="col-sm-6"><div class="info-group"><div class="info-title" data-i18n="info_account_role">Account Role</div><div class="info-content"><span class="badge bg-secondary" data-i18n="role_student">Student / Candidate</span></div></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-4">
-            <!-- Activity History -->
-            <div class="portal-card">
-                <div class="portal-card-header"><h2 class="fw-bold fs-5 mb-0 d-flex align-items-center gap-2"><i class="bi bi-clock-history text-primary"></i><span data-i18n="activity_history_title">Activity History</span></h2></div>
-                <div class="portal-card-body">
-                    <div class="activity-feed" id="activityFeed">
-                        <p class="text-muted small" data-i18n="no_activities">No recorded activities yet.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Career Tip -->
-            <div class="portal-card">
-                <div class="portal-card-header"><h2 class="fw-bold fs-5 mb-0 d-flex align-items-center gap-2"><i class="bi bi-lightbulb-fill text-warning"></i><span data-i18n="career_tip_title">Career Success Tip</span></h2></div>
-                <div class="portal-card-body">
-                    <p class="text-muted mb-3" data-i18n="career_tip_desc">Regularly reassess your skills as you learn new topics. Your recommended career tracks adapt dynamically to the latest business rules.</p>
-                    <a href="/assessment" class="btn-modern-primary w-100 justify-content-center" data-i18n="explore_questionnaires">Explore All Questionnaires</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</main>
-
-<footer class="mt-auto py-4 border-top bg-white">
-    <div class="container text-center text-muted small" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
-</footer>
-
-<!-- Edit Profile Modal -->
-<div class="modal fade" id="editProfileModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4 shadow-lg">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i><span data-i18n="btn_edit_profile">Edit Profile</span></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body px-4">
-                <div id="profileAlertContainer"></div>
-                <div class="text-center mb-3">
-                    <img id="modalAvatar" src="https://ui-avatars.com/api/?name=User&background=4361ee&color=fff" class="rounded-circle mb-2" width="80" height="80" style="object-fit:cover;">
-                    <div>
-                        <label class="btn btn-sm btn-outline-primary rounded-pill" for="photoInput"><i class="bi bi-camera me-1"></i><span data-i18n="btn_upload_photo">Upload New Photo</span></label>
-                        <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="previewPhoto(this)">
-                    </div>
-                </div>
-                <form id="profileForm" onsubmit="saveProfile(event)">
-                    <div class="row g-3">
-                        <div class="col-sm-6">
-                            <label class="form-label fw-semibold small" data-i18n="label_first_name">First Name</label>
-                            <input type="text" class="form-control" id="profileFirstName">
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <section class="panel mb-3">
+                        <div class="panel-head">
+                            <h3 data-i18n="career_guidance_assessment">Career Guidance Assessment</h3>
+                            <span id="careerBadge"></span>
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label fw-semibold small" data-i18n="label_last_name">Last Name</label>
-                            <input type="text" class="form-control" id="profileLastName">
+                        <div class="panel-body" id="careerBody"><span class="skeleton" style="height:180px;"></span></div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h3 data-i18n="personal_info_title">Personal Profile Information</h3>
+                            <button class="btn btn-soft btn-sm no-print" type="button" onclick="openProfileEditor()"><i class="bi bi-pencil"></i><span data-i18n="btn_edit_profile">Edit Profile</span></button>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold small" data-i18n="info_email">Email</label>
-                            <input type="email" class="form-control" id="profileEmail">
+                        <div class="panel-body">
+                            <dl class="kv">
+                                <div><dt data-i18n="info_full_name">Full Name</dt><dd id="infoName">—</dd></div>
+                                <div><dt data-i18n="info_username">Username</dt><dd id="infoUsername">—</dd></div>
+                                <div><dt data-i18n="info_email">Email Address</dt><dd id="infoEmail">—</dd></div>
+                                <div><dt data-i18n="info_phone">Phone Number</dt><dd id="infoPhone">—</dd></div>
+                                <div><dt data-i18n="info_account_role">Account Role</dt><dd data-i18n="role_student">Student / Candidate</dd></div>
+                            </dl>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold small" data-i18n="info_phone">Phone</label>
-                            <input type="text" class="form-control" id="profilePhone">
+                    </section>
+                </div>
+
+                <div class="col-lg-4">
+                    <section class="panel mb-3">
+                        <div class="panel-head"><h3 data-i18n="activity_history_title">Activity History</h3></div>
+                        <div class="panel-body" id="activityBody"><span class="skeleton" style="height:140px;"></span></div>
+                    </section>
+                    <section class="panel no-print">
+                        <div class="panel-head"><h3 data-i18n="career_tip_title">Career Success Tip</h3></div>
+                        <div class="panel-body">
+                            <p class="text-muted mb-0" data-i18n="career_tip_desc">Regularly reassess your skills as you learn new topics. Your recommended career tracks adapt dynamically to the latest business rules.</p>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold small" data-i18n="label_new_password">New Password (leave blank to keep current)</label>
-                            <input type="password" class="form-control" id="profilePassword" placeholder="Leave blank to keep current">
-                        </div>
-                    </div>
-                </form>
+                    </section>
+                </div>
             </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal" data-i18n="btn_cancel">Cancel</button>
-                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="saveProfile()"><i class="bi bi-check-circle me-1"></i><span data-i18n="btn_save_changes">Save Changes</span></button>
-            </div>
-        </div>
+            <div class="app-footer" data-i18n="footer_copyright">© 2026 StudentGuidance Career Expert System. All rights reserved.</div>
+        </main>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../static/js/api.js"></script>
+<script src="../static/js/layout.js"></script>
 <script src="../static/js/theme-lang.js"></script>
+<script src="../static/js/career-card.js"></script>
 <script>
-let currentUser = null;
+let me = null;
+let careers = [];
+let activities = null;
 
-async function loadPage() {
-    const auth = await requireAuth();
-    if (!auth) return;
-    if (auth.user && auth.user.is_admin) { window.location.href = '/dashboard'; return; }
-    currentUser = auth.user;
-    renderUser(currentUser);
-    loadActivities();
-    if (currentUser.recommended_career) loadCareerInfo(currentUser.recommended_career);
+function findCareer(title) {
+    if (!title) return null;
+    return careers.find(c => c.title.trim().toLowerCase() === title.trim().toLowerCase()) || null;
 }
 
-function renderUser(u) {
-    const name = (u.first_name || u.username) + (u.last_name ? ' ' + u.last_name : '');
-    document.getElementById('heroName').textContent = u.first_name || u.username;
-    document.getElementById('heroMeta').innerHTML = `<i class="bi bi-envelope me-1"></i>${esc(u.email)}${u.phone ? ' &bull; <i class="bi bi-telephone me-1 ms-1"></i>'+esc(u.phone) : ''}`;
-    document.getElementById('navUsername').textContent = u.username;
-    const avatarUrl = u.profile_image ? (API_BASE + u.profile_image) : `https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=160`;
-    ['heroAvatar','navAvatar','modalAvatar'].forEach(id => { const el=document.getElementById(id); if(el) el.src = avatarUrl; });
-    document.getElementById('dropdownName').textContent = name;
-    document.getElementById('dropdownEmail').textContent = u.email;
+function render() {
+    if (!me) return;
+    const done = !!me.assessment_completed;
 
-    const pill = document.getElementById('statusPillWrapper');
-    if (u.assessment_completed) {
-        pill.innerHTML = '<span class="status-pill completed"><span class="bg-success rounded-circle" style="width:8px;height:8px;display:inline-block;"></span> <span>Assessment Completed</span></span>';
-        document.getElementById('heroActionWrapper').innerHTML = '<a href="/assessment" class="btn btn-light fw-bold px-4 py-2 rounded-pill shadow-sm"><i class="bi bi-arrow-repeat me-1 text-primary"></i>Retake Assessment</a>';
-    }
+    document.getElementById('heroAvatar').innerHTML = avatarHtml(me, 'xl');
+    document.getElementById('heroName').textContent = me.first_name || me.username;
+    document.getElementById('heroMeta').textContent = me.email + (me.phone ? ' · ' + me.phone : '');
+    document.getElementById('heroStatus').innerHTML = `<span class="chip dot">${esc(done ? t('status_completed', 'Assessment Completed') : t('status_pending', 'Assessment Pending'))}</span>`;
+    document.getElementById('heroCta').innerHTML = `<a class="btn btn-light-solid btn-lg" href="/assessment"><i class="bi ${done ? 'bi-arrow-repeat' : 'bi-play-fill'}"></i>${esc(done ? t('retake_assessment', 'Retake Assessment') : t('launch_assessment', 'Launch Assessment'))}</a>`;
 
-    document.getElementById('kpiPrimary').textContent = u.recommended_career || 'Not Evaluated';
-    document.getElementById('kpiConfidence').textContent = (u.confidence_score || 0) + '%';
-    document.getElementById('kpiConfidenceBar').style.width = (u.confidence_score || 0) + '%';
-    document.getElementById('kpiSecondary').textContent = u.secondary_career || 'None';
-    document.getElementById('kpiLastAssessment').textContent = u.last_assessment ? new Date(u.last_assessment).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'Pending';
+    document.getElementById('kpiPrimary').textContent = me.recommended_career ? trCareer(me.recommended_career) : t('not_evaluated', 'Not Evaluated');
+    document.getElementById('kpiConfidence').textContent = done ? (me.confidence_score || 0) + '%' : '—';
+    document.getElementById('kpiConfidenceBar').style.width = (done ? me.confidence_score || 0 : 0) + '%';
+    document.getElementById('kpiSecondary').textContent = me.secondary_career ? trCareer(me.secondary_career) : '—';
+    document.getElementById('kpiLast').textContent = me.last_assessment ? fmtDate(me.last_assessment) : '—';
+    document.getElementById('kpiLastHint').textContent = done ? t('verified_result', 'Verified Result') : t('badge_pending', 'Pending');
 
-    document.getElementById('infoFullName').textContent = name || '-';
-    document.getElementById('infoUsername').textContent = u.username;
-    document.getElementById('infoEmail').textContent = u.email;
-    document.getElementById('infoPhone').textContent = u.phone || 'Not provided';
+    document.getElementById('infoName').textContent = displayName(me) || '—';
+    document.getElementById('infoUsername').textContent = '@' + me.username;
+    document.getElementById('infoEmail').textContent = me.email;
+    document.getElementById('infoPhone').textContent = me.phone || t('not_provided', 'Not provided');
 
-    // Pre-fill edit form
-    document.getElementById('profileFirstName').value = u.first_name || '';
-    document.getElementById('profileLastName').value = u.last_name || '';
-    document.getElementById('profileEmail').value = u.email || '';
-    document.getElementById('profilePhone').value = u.phone || '';
-}
-
-async function loadCareerInfo(careerName) {
-    try {
-        const res = await apiFetch('/api/careers');
-        const careers = await res.json();
-        const career = careers.find(c => c.title === careerName);
-        if (!career) return;
-
-        const badge = document.getElementById('assessmentBadge');
-        badge.className = 'badge bg-success rounded-pill'; badge.textContent = 'Completed'; badge.style.display = '';
-
-        document.getElementById('careerCardBody').innerHTML = `
-            <div class="career-showcase mb-4">
-                <span class="badge bg-primary rounded-pill mb-2">TOP CAREER MATCH</span>
-                <h3 class="fw-bold mb-2">${esc(career.title)}</h3>
-                <p class="text-secondary mb-3">${esc(career.description || '')}</p>
-                ${career.min_salary && career.max_salary ? `
-                <div class="d-flex align-items-center gap-3 mb-3 p-3 bg-white bg-opacity-50 rounded-3 border">
-                    <div class="bg-success bg-opacity-10 text-success p-2 rounded-2"><i class="bi bi-cash-stack fs-4"></i></div>
-                    <div>
-                        <div class="text-muted small fw-bold">ESTIMATED SALARY RANGE</div>
-                        <div class="fw-bold fs-5">$${career.min_salary.toLocaleString()} – $${career.max_salary.toLocaleString()} / yr</div>
-                    </div>
-                </div>` : ''}
-                ${career.required_skills ? `<div class="mt-3"><div class="text-muted small fw-bold mb-2">RECOMMENDED KEY SKILLS:</div><div>${career.required_skills.split(',').map(s=>`<span class="skill-tag"><i class="bi bi-check2"></i>${s.trim()}</span>`).join('')}</div></div>` : ''}
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="/assessment" class="btn-modern-primary"><i class="bi bi-arrow-repeat"></i>Retake Assessment</a>
-                <button onclick="window.print()" class="btn-modern-outline"><i class="bi bi-printer"></i>Print Report</button>
+    // Career result
+    const body = document.getElementById('careerBody');
+    document.getElementById('careerBadge').innerHTML = done ? `<span class="chip chip-success dot">${esc(t('badge_completed', 'Completed'))}</span>` : '';
+    if (!done) {
+        body.innerHTML = `<div class="empty"><div class="ico"><i class="bi bi-clipboard2-pulse"></i></div>
+            <h4>${esc(t('no_assessment_title', 'No Career Assessment Completed Yet'))}</h4>
+            <p>${esc(t('no_assessment_desc', 'Answer a series of guided questions to discover your ideal career path.'))}</p>
+            <a class="btn btn-primary" href="/assessment"><i class="bi bi-play-fill"></i>${esc(t('start_assessment', 'Start Career Assessment'))}</a></div>`;
+    } else {
+        body.innerHTML =
+            careerCardHtml(me.recommended_career, findCareer(me.recommended_career), { primary: true }) +
+            (me.secondary_career ? '<div class="mt-3">' + careerCardHtml(me.secondary_career, findCareer(me.secondary_career), { primary: false }) + '</div>' : '') +
+            `<div class="d-flex flex-wrap gap-2 mt-3 no-print">
+                <a class="btn btn-primary" href="/assessment"><i class="bi bi-arrow-repeat"></i>${esc(t('retake_assessment', 'Retake Assessment'))}</a>
+                <button class="btn btn-soft" type="button" onclick="window.print()"><i class="bi bi-printer"></i>${esc(t('print_report', 'Print / Save Report'))}</button>
             </div>`;
-    } catch(e) {}
-}
-
-async function loadActivities() {
-    try {
-        const res = await apiFetch('/api/activities');
-        const acts = await res.json();
-        const feed = document.getElementById('activityFeed');
-        if (!acts.length) { feed.innerHTML = '<p class="text-muted small">No recorded activities yet.</p>'; return; }
-        feed.innerHTML = acts.slice(0,8).map(a => `
-            <div class="activity-item">
-                <div class="activity-dot"></div>
-                <div class="activity-title">${esc(a.activity_type.replace(/_/g,' '))}</div>
-                <div class="activity-meta">${esc(a.description || '')}</div>
-                <div class="activity-meta">${new Date(a.created_at).toLocaleDateString()}</div>
-            </div>`).join('');
-    } catch(e) {}
-}
-
-function previewPhoto(input) {
-    if (input.files && input.files[0]) {
-        document.getElementById('modalAvatar').src = URL.createObjectURL(input.files[0]);
     }
+
+    // Activity
+    const feed = document.getElementById('activityBody');
+    if (activities === null) return;
+    feed.innerHTML = activities.length
+        ? `<ul class="timeline">${activities.slice(0, 8).map(a => `
+            <li><div class="t">${esc(String(a.activity_type || '').replace(/_/g, ' '))}</div>
+                ${a.description ? `<div class="d">${esc(a.description)}</div>` : ''}
+                <div class="w">${fmtDateTime(a.created_at)}</div></li>`).join('')}</ul>`
+        : `<div class="empty py-3"><div class="ico"><i class="bi bi-clock-history"></i></div><p>${esc(t('no_activities', 'No recorded activities yet.'))}</p></div>`;
 }
 
-async function saveProfile() {
-    const formData = new FormData();
-    formData.append('first_name', document.getElementById('profileFirstName').value);
-    formData.append('last_name', document.getElementById('profileLastName').value);
-    formData.append('email', document.getElementById('profileEmail').value);
-    formData.append('phone', document.getElementById('profilePhone').value);
-    const pwd = document.getElementById('profilePassword').value;
-    if (pwd) formData.append('password', pwd);
-    const photoFile = document.getElementById('photoInput').files[0];
-    if (photoFile) formData.append('profile_image', photoFile);
-
-    try {
-        const res = await apiFetch('/api/profile', { method: 'POST', body: formData, headers: {} });
-        const data = await res.json();
-        if (data.success) {
-            currentUser = data.user;
-            renderUser(currentUser);
-            bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
-        } else {
-            document.getElementById('profileAlertContainer').innerHTML = `<div class="alert alert-danger">${esc(data.error)}</div>`;
-        }
-    } catch(e) {
-        document.getElementById('profileAlertContainer').innerHTML = '<div class="alert alert-danger">Save failed.</div>';
-    }
+async function loadExtras() {
+    const [c, a] = await Promise.allSettled([apiJson('/api/careers'), apiJson('/api/activities')]);
+    careers = c.status === 'fulfilled' && c.value.ok && Array.isArray(c.value.data) ? c.value.data : [];
+    activities = a.status === 'fulfilled' && a.value.ok && Array.isArray(a.value.data) ? a.value.data : [];
+    render();
 }
 
-loadPage();
+window.addEventListener('languageChanged', render);
+window.addEventListener('profileUpdated', ev => { me = ev.detail; render(); });
+
+startPage({ role: 'student', active: 'overview', titleKey: 'nav_overview', title: 'Overview' }).then(auth => {
+    if (!auth) return;
+    me = auth.user;
+    render();
+    loadExtras();
+});
 </script>
 </body>
 </html>

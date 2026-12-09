@@ -46,7 +46,7 @@ The API runs on **http://localhost:5000**
 | GET/POST | `/api/profile` | login | Get/update user profile |
 | GET | `/api/activities` | login | Current user's activities |
 | GET | `/api/assessment-questions` | login | Get assessment questions |
-| POST | `/api/save-assessment` | login | Save assessment result |
+| POST | `/api/submit-assessment` | login | Send answers `{fact_id: "yes"/"no"}`; the server scores them with the facts and rules, saves the result and returns it |
 | GET | `/api/user-profile` | login | Get current user profile |
 | GET/POST | `/api/facts` | login/admin | List or create facts |
 | PUT/DELETE | `/api/facts/<id>` | admin | Update or delete fact |
@@ -59,6 +59,7 @@ The API runs on **http://localhost:5000**
 | GET | `/api/admin/user-activities/<id>` | admin | Activities for one user |
 | GET | `/api/admin/export-activities` | admin | Download CSV |
 | GET/POST | `/api/admin/teachers` | admin | List or create teachers (password required, 8+ characters) |
+| DELETE | `/api/admin/teachers/<id>` | admin | Delete a teacher and their notes |
 | GET | `/api/teacher/dashboard` | teacher | Students, activities and the teacher's notes |
 | POST | `/api/teacher/notes` | teacher | Add a note about a student |
 | POST | `/api/admin/create-student` | admin | Create student account (returns a one-time temporary password) |

@@ -3,10 +3,12 @@
  * All fetch calls go through here so the backend URL is configured in one place.
  */
 
-// Change this to your deployed backend URL in production
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:5000'
-    : 'https://guidance-student-com-kh.onrender.com'; // ← replace with your actual Render URL
+// Local development talks to the Flask server on port 5000 of the same host
+// (same host name, so the session cookie is accepted). Production talks to Render.
+const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const API_BASE = IS_LOCAL
+    ? `http://${window.location.hostname}:5000`
+    : 'https://guidance-student-com-kh.onrender.com';
 
 /**
  * Escape text before putting it into innerHTML, so user-supplied values
@@ -23,35 +25,41 @@ function esc(value) {
  *  - Prepends API_BASE to relative paths
  *  - Always sends cookies (credentials: 'include')
  *  - Sets Content-Type: application/json for JSON bodies
+ *  - Sends the visitor to the login page when the session has ended
  */
 async function apiFetch(path, options = {}) {
-    const url = API_BASE + path;
-    const defaults = {
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    };
-
-    // Don't set Content-Type for FormData (browser sets it with boundary)
-    if (options.body instanceof FormData) {
-        delete defaults.headers['Content-Type'];
+    const headers = { ...(options.headers || {}) };
+    // The browser sets the multipart boundary itself for FormData.
+    if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(url, { ...defaults, ...options });
+    const response = await fetch(API_BASE + path, { ...options, credentials: 'include', headers });
 
-    // If the backend returns 401 with a redirect hint, send user to login
     if (response.status === 401) {
-        const data = await response.json().catch(() => ({}));
+        const data = await response.clone().json().catch(() => ({}));
         if (data.redirect) {
             window.location.href = '/login';
+            throw new Error(data.error || 'Unauthorized');
         }
-        throw new Error(data.error || 'Unauthorized');
     }
-
     return response;
 }
 
+/** Call the API and parse the JSON body. Never throws on HTTP errors; returns {} if there is no JSON. */
+async function apiJson(path, options = {}) {
+    const res = await apiFetch(path, options);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+}
+
+/** Human-readable error from an API response body. */
+function apiError(data, fallback) {
+    return (data && (data.message || data.error)) || fallback || 'Something went wrong. Please try again.';
+}
+
 /**
- * Check if the user is logged in by calling /api/me.
+ * Check if the visitor is logged in by calling /api/me.
  * Returns the parsed JSON or null on failure.
  */
 async function checkAuth() {
@@ -63,30 +71,40 @@ async function checkAuth() {
     }
 }
 
-/**
- * Redirect to login.html if not authenticated.
- * Pass role = 'admin' | 'teacher' | 'user' to enforce role.
- */
-async function requireAuth(role) {
-    const auth = await checkAuth();
-    if (!auth || !auth.authenticated) {
-        window.location.href = '/login';
-        return null;
-    }
-    if (role === 'admin' && (!auth.user || !auth.user.is_admin)) {
-        window.location.href = '/login';
-        return null;
-    }
-    if (role === 'teacher' && auth.type !== 'teacher') {
-        window.location.href = '/login';
-        return null;
-    }
-    return auth;
+/** The role of a signed-in account: 'admin' | 'teacher' | 'student'. */
+function roleOf(auth) {
+    if (!auth || !auth.authenticated) return null;
+    if (auth.type === 'teacher') return 'teacher';
+    return auth.user && auth.user.is_admin ? 'admin' : 'student';
+}
+
+/** Where each role lands after signing in. */
+function homeFor(role) {
+    return { admin: '/dashboard', teacher: '/teacher-dashboard', student: '/account' }[role] || '/login';
 }
 
 /**
- * Logout helper — calls the API then redirects to login.html
+ * Make sure the visitor is signed in with the right role.
+ * role = 'admin' | 'teacher' | 'student' | undefined (any signed-in account).
+ * Not signed in  -> login page.  Wrong role -> that account's own home page.
+ * Returns the auth object, or null when a redirect has started.
  */
+async function requireAuth(role) {
+    const auth = await checkAuth();
+    const actual = roleOf(auth);
+    if (!actual) {
+        window.location.href = '/login';
+        return null;
+    }
+    if (role && role !== actual) {
+        window.location.href = homeFor(actual);
+        return null;
+    }
+    auth.role = actual;
+    return auth;
+}
+
+/** Log out, then go to the login page. */
 async function logout() {
     try {
         await apiFetch('/api/logout', { method: 'POST' });

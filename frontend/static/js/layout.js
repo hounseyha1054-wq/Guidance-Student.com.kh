@@ -45,6 +45,30 @@ function refreshI18n(root) {
     });
 }
 
+// ── Tables on phones ─────────────────────────────────────────────────────────
+// On a narrow screen app.css shows each table row as a card. Every cell then needs its
+// column name, which is copied here from the header into data-label, and kept up to date
+// when rows are redrawn or the language changes.
+function labelTables(root) {
+    (root || document).querySelectorAll('table.data-table').forEach(table => {
+        const heads = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach(row => {
+            Array.from(row.children).forEach((cell, i) => {
+                if (cell.hasAttribute('colspan') || !heads[i]) return;
+                if (cell.getAttribute('data-label') !== heads[i]) cell.setAttribute('data-label', heads[i]);
+            });
+        });
+    });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    let queued = false;
+    const run = () => { queued = false; labelTables(); };
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('languageChanged', () => setTimeout(labelTables, 0));
+    labelTables();
+});
+
 // ── Dates (the API sends UTC timestamps without a zone suffix) ───────────────
 function parseDate(iso) {
     if (!iso) return null;

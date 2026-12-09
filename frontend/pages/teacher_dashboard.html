@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - CareerCompass</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../static/css/theme.css">
+    <style>
+        body{background:#f8fafc;font-family:'Segoe UI',sans-serif;}
+        .card{border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+        .stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+        .scroll-panel{max-height:420px;overflow-y:auto;}
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/teacher-dashboard" class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"><i class="bi bi-compass-fill fs-4"></i><span>CareerCompass</span></a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small d-none d-sm-inline">Welcome, <strong id="teacherName">...</strong></span>
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Log Out</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <h3 class="fw-bold mb-4"><i class="bi bi-person-workspace me-2"></i>Teacher Dashboard</h3>
+    <div id="pageAlert"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card p-3"><div class="d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+            <div><div class="fs-3 fw-bold" id="statStudents">-</div><div class="text-muted small">Total Students</div></div>
+        </div></div></div>
+        <div class="col-md-4"><div class="card p-3"><div class="d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-activity"></i></div>
+            <div><div class="fs-3 fw-bold" id="statActivities">-</div><div class="text-muted small">Recent Activities</div></div>
+        </div></div></div>
+        <div class="col-md-4"><div class="card p-3"><div class="d-flex align-items-center gap-3">
+            <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-journal-text"></i></div>
+            <div><div class="fs-3 fw-bold" id="statNotes">-</div><div class="text-muted small">My Notes</div></div>
+        </div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header bg-white fw-semibold" style="border-radius:16px 16px 0 0;"><i class="bi bi-people me-2"></i>Students</div>
+                <div class="table-responsive scroll-panel">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Student</th><th>Career</th><th>Assessment</th><th></th></tr></thead>
+                        <tbody id="studentsBody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header bg-white fw-semibold" style="border-radius:16px 16px 0 0;"><i class="bi bi-pencil-square me-2"></i>Add a Note</div>
+                <div class="card-body">
+                    <form id="noteForm">
+                        <div class="mb-2">
+                            <select class="form-select" id="noteStudent" required><option value="">Choose a student...</option></select>
+                        </div>
+                        <div class="mb-2">
+                            <select class="form-select" id="noteType">
+                                <option value="general">General</option>
+                                <option value="progress">Progress</option>
+                                <option value="concern">Concern</option>
+                                <option value="achievement">Achievement</option>
+                            </select>
+                        </div>
+                        <div class="mb-2"><textarea class="form-control" id="noteText" rows="3" maxlength="5000" placeholder="Write your note..." required></textarea></div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4" id="noteBtn"><i class="bi bi-save me-1"></i>Save Note</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header bg-white fw-semibold" style="border-radius:16px 16px 0 0;"><i class="bi bi-journal-text me-2"></i>My Notes</div>
+                <div class="card-body scroll-panel" id="notesList"><p class="text-muted text-center mb-0">Loading...</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header bg-white fw-semibold" style="border-radius:16px 16px 0 0;"><i class="bi bi-clock-history me-2"></i>Recent Student Activities</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Student</th><th>Activity</th><th>Description</th><th>Score</th><th>Date</th></tr></thead>
+                <tbody id="activitiesBody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/js/api.js"></script>
+<script src="../static/js/theme-lang.js"></script>
+<script>
+const NOTE_COLORS = { achievement: 'success', concern: 'danger', progress: 'info', general: 'secondary' };
+let studentNames = {};
+
+function showAlert(msg, type) {
+    document.getElementById('pageAlert').innerHTML =
+        `<div class="alert alert-${type} alert-dismissible fade show rounded-3">${esc(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+}
+
+function fullName(s) {
+    const name = [s.first_name, s.last_name].filter(Boolean).join(' ');
+    return name || s.username;
+}
+
+async function loadDashboard() {
+    try {
+        const res = await apiFetch('/api/teacher/dashboard');
+        const data = await res.json();
+
+        document.getElementById('teacherName').textContent = data.teacher.full_name;
+        document.getElementById('statStudents').textContent = data.total_students;
+        document.getElementById('statActivities').textContent = data.total_activities;
+        document.getElementById('statNotes').textContent = data.notes.length;
+
+        studentNames = {};
+        data.students.forEach(s => { studentNames[s.id] = fullName(s); });
+
+        // Students table
+        const sBody = document.getElementById('studentsBody');
+        sBody.innerHTML = data.students.length ? data.students.map(s => `
+            <tr>
+                <td><div class="fw-semibold">${esc(fullName(s))}</div><div class="text-muted small">${esc(s.email)}</div></td>
+                <td>${s.recommended_career ? `<span class="badge bg-success-subtle text-success rounded-pill">${esc(s.recommended_career)}</span>` : '<span class="text-muted small">Not assessed</span>'}</td>
+                <td><span class="badge ${s.assessment_completed ? 'bg-primary' : 'bg-secondary'} rounded-pill">${s.assessment_completed ? 'Done' : 'Pending'}</span></td>
+                <td class="text-end"><button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Add note" onclick="pickStudent(${s.id})"><i class="bi bi-pencil"></i></button></td>
+            </tr>`).join('') : '<tr><td colspan="4" class="text-center py-4 text-muted">No students found.</td></tr>';
+
+        // Student picker (keep the current choice across reloads)
+        const picker = document.getElementById('noteStudent');
+        const chosen = picker.value;
+        picker.innerHTML = '<option value="">Choose a student...</option>' +
+            data.students.map(s => `<option value="${s.id}">${esc(fullName(s))} (${esc(s.username)})</option>`).join('');
+        picker.value = chosen;
+
+        // Notes, newest first
+        const notes = data.notes.slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+        document.getElementById('notesList').innerHTML = notes.length ? notes.map(n => `
+            <div class="border rounded-3 p-2 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span><span class="badge bg-${NOTE_COLORS[n.note_type] || 'secondary'} text-capitalize">${esc(n.note_type)}</span>
+                    <span class="small fw-semibold ms-1">${esc(studentNames[n.student_id] || 'Student #' + n.student_id)}</span></span>
+                    <small class="text-muted">${n.created_at ? new Date(n.created_at).toLocaleDateString() : ''}</small>
+                </div>
+                <p class="mb-0 mt-1 small" style="white-space:pre-wrap;">${esc(n.note_text)}</p>
+            </div>`).join('') : '<p class="text-muted text-center mb-0">No notes yet.</p>';
+
+        // Activities
+        const aBody = document.getElementById('activitiesBody');
+        const acts = data.activities.slice(0, 20);
+        aBody.innerHTML = acts.length ? acts.map(a => `
+            <tr>
+                <td>${esc(studentNames[a.user_id] || 'ID ' + a.user_id)}</td>
+                <td><span class="badge bg-primary-subtle text-primary rounded-pill">${esc(a.activity_type)}</span></td>
+                <td class="text-truncate" style="max-width:260px;">${esc(a.description || '-')}</td>
+                <td>${a.score != null ? esc(a.score) : '-'}</td>
+                <td class="text-muted small">${new Date(a.created_at).toLocaleString()}</td>
+            </tr>`).join('') : '<tr><td colspan="5" class="text-center py-4 text-muted">No activities recorded.</td></tr>';
+    } catch (e) {
+        showAlert('Could not load the dashboard. Please refresh the page.', 'danger');
+    }
+}
+
+function pickStudent(id) {
+    document.getElementById('noteStudent').value = id;
+    document.getElementById('noteText').focus();
+}
+
+document.getElementById('noteForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = document.getElementById('noteBtn');
+    btn.disabled = true;
+    try {
+        const res = await apiFetch('/api/teacher/notes', {
+            method: 'POST',
+            body: JSON.stringify({
+                student_id: parseInt(document.getElementById('noteStudent').value, 10),
+                note_type: document.getElementById('noteType').value,
+                note_text: document.getElementById('noteText').value.trim()
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('noteText').value = '';
+            showAlert('Note saved.', 'success');
+            loadDashboard();
+        } else {
+            showAlert(data.error || 'Could not save the note.', 'danger');
+        }
+    } catch (e) {
+        showAlert('Could not save the note.', 'danger');
+    }
+    btn.disabled = false;
+});
+
+requireAuth('teacher').then(auth => { if (auth) loadDashboard(); });
+</script>
+</body>
+</html>

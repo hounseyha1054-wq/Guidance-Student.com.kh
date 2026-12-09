@@ -24,14 +24,15 @@ The API runs on **http://localhost:5000**
 
 | Variable | Description |
 |---|---|
-| `SECRET_KEY` | Flask session secret |
+| `SECRET_KEY` | Flask session secret. **Required in production**; without it a random key is used and every restart logs everyone out |
 | `FRONTEND_URL` | Your frontend origin for CORS (e.g. `http://localhost:5500`) |
 | `DATABASE_URL` | PostgreSQL URL (optional — SQLite used by default) |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `ADMIN_USERNAME` | Default admin username (seeded on first run) |
 | `ADMIN_EMAIL` | Default admin email |
-| `ADMIN_PASSWORD` | Default admin password |
+| `ADMIN_PASSWORD` | Admin password for the first run. If unset, a random one is generated and printed once in the logs |
+| `FIREBASE_PROJECT_ID` | Firebase project used to verify Google sign-in tokens (default `student-guidane`) |
 
 ## API Endpoints
 
@@ -57,7 +58,10 @@ The API runs on **http://localhost:5000**
 | GET | `/api/admin/activities` | admin | All system activities |
 | GET | `/api/admin/user-activities/<id>` | admin | Activities for one user |
 | GET | `/api/admin/export-activities` | admin | Download CSV |
-| POST | `/api/admin/create-student` | admin | Create student account |
+| GET/POST | `/api/admin/teachers` | admin | List or create teachers (password required, 8+ characters) |
+| GET | `/api/teacher/dashboard` | teacher | Students, activities and the teacher's notes |
+| POST | `/api/teacher/notes` | teacher | Add a note about a student |
+| POST | `/api/admin/create-student` | admin | Create student account (returns a one-time temporary password) |
 | DELETE | `/api/users/<id>` | admin | Delete user |
 
 ## Production (Render / Heroku)

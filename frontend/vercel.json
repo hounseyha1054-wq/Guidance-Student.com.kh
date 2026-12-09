@@ -10,6 +10,7 @@
     { "source": "/manage-rules", "destination": "/pages/manage_rules.html" },
     { "source": "/questionnaires", "destination": "/pages/questionnaires.html" },
     { "source": "/all-employees", "destination": "/pages/all_employees.html" },
-    { "source": "/user-activities", "destination": "/pages/user_activities.html" }
+    { "source": "/user-activities", "destination": "/pages/user_activities.html" },
+    { "source": "/teacher-dashboard", "destination": "/pages/teacher_dashboard.html" }
   ]
 }

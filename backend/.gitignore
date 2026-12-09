@@ -9,3 +9,6 @@ venv/
 .venv/
 .idea/
 .vscode/
+
+# Uploaded profile images (user data)
+uploads/

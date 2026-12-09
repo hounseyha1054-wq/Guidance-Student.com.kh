@@ -184,7 +184,7 @@
                     <label class="form-label small fw-semibold" data-i18n="modal_username_label">Username (optional)</label>
                     <input type="text" class="form-control" id="newStudentUsername" placeholder="Leave blank to auto-generate">
                 </div>
-                <div class="alert alert-info rounded-3 small"><i class="bi bi-info-circle me-2"></i><span data-i18n="modal_default_pwd_info">Default initial password will be set to: student123</span></div>
+                <div class="alert alert-info rounded-3 small"><i class="bi bi-info-circle me-2"></i><span data-i18n="modal_default_pwd_info">A random temporary password will be created and shown here once.</span></div>
             </div>
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal" data-i18n="modal_cancel">Cancel</button>
@@ -261,17 +261,17 @@ function renderStudents(students) {
             <td>
                 <div class="d-flex align-items-center gap-2">
                     <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=36" class="rounded-circle" width="36" height="36">
-                    <div><div class="fw-semibold">${u.username}</div><div class="text-muted small">${u.email}</div></div>
+                    <div><div class="fw-semibold">${esc(u.username)}</div><div class="text-muted small">${esc(u.email)}</div></div>
                 </div>
             </td>
             <td><span class="badge ${u.assessment_completed ? 'badge-completed' : 'badge-pending'} rounded-pill">${u.assessment_completed ? 'Completed' : 'Pending'}</span></td>
-            <td>${u.recommended_career || '<span class="text-muted">-</span>'}</td>
+            <td>${u.recommended_career ? esc(u.recommended_career) : '<span class="text-muted">-</span>'}</td>
             <td>${u.confidence_score ? u.confidence_score + '%' : '-'}</td>
             <td>${u.activity_count || 0}</td>
             <td>
                 <div class="d-flex gap-1">
                     <a href="#" class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="viewActivities(${u.id})"><i class="bi bi-eye"></i></a>
-                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteStudent(${u.id},'${u.username}')"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteStudent(${u.id},${esc(JSON.stringify(u.username))})"><i class="bi bi-trash"></i></button>
                 </div>
             </td>
         </tr>`).join('');
@@ -282,7 +282,7 @@ function filterStudents(term) {
     renderStudents(filtered);
 }
 
-function viewActivities(userId) { window.location.href = `user_activities.html?id=${userId}`; }
+function viewActivities(userId) { window.location.href = `/user-activities?id=${userId}`; }
 
 async function deleteStudent(userId, username) {
     if (!confirm(`Are you sure you want to delete student "${username}"? All associated data will be removed.`)) return;
@@ -302,11 +302,15 @@ async function createStudent() {
         const res = await apiFetch('/api/admin/create-student', { method:'POST', body: JSON.stringify({ email, username }) });
         const data = await res.json();
         if (data.success) {
-            bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+            // Keep the modal open: the temporary password is shown only once.
+            document.getElementById('addStudentAlert').innerHTML = `<div class="alert alert-success">
+                Student <strong>${esc(data.user.username)}</strong> created.<br>
+                Temporary password: <code class="user-select-all fs-6">${esc(data.temp_password)}</code><br>
+                <span class="small">Copy it now. It will not be shown again.</span></div>`;
             document.getElementById('newStudentEmail').value = '';
             document.getElementById('newStudentUsername').value = '';
             loadStudents();
-        } else { document.getElementById('addStudentAlert').innerHTML = `<div class="alert alert-danger">${data.error}</div>`; }
+        } else { document.getElementById('addStudentAlert').innerHTML = `<div class="alert alert-danger">${esc(data.error)}</div>`; }
     } catch(e) { document.getElementById('addStudentAlert').innerHTML = '<div class="alert alert-danger">Error creating student.</div>'; }
 }
 

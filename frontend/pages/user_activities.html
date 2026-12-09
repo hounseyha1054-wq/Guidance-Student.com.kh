@@ -48,15 +48,15 @@ async function loadActivities() {
         document.getElementById('userHeader').innerHTML = `
             <div class="d-flex align-items-center gap-3 mb-2">
                 <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&background=4361ee&color=fff&size=56" class="rounded-circle" width="56" height="56">
-                <div><h3 class="fw-bold mb-0">${u.username}</h3><div class="text-muted">${u.email}</div></div>
+                <div><h3 class="fw-bold mb-0">${esc(u.username)}</h3><div class="text-muted">${esc(u.email)}</div></div>
             </div>`;
         const tbody = document.getElementById('activitiesBody');
         if (!data.activities.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No activities recorded.</td></tr>'; return; }
         tbody.innerHTML = data.activities.map(a => `
             <tr>
-                <td><span class="badge bg-primary-subtle text-primary rounded-pill">${a.activity_type}</span></td>
-                <td>${a.description || '-'}</td>
-                <td>${a.score != null ? a.score : '-'}</td>
+                <td><span class="badge bg-primary-subtle text-primary rounded-pill">${esc(a.activity_type)}</span></td>
+                <td>${esc(a.description || '-')}</td>
+                <td>${a.score != null ? esc(a.score) : '-'}</td>
                 <td class="text-muted small">${new Date(a.created_at).toLocaleString()}</td>
             </tr>`).join('');
     } catch(e) { document.getElementById('activitiesBody').innerHTML = '<tr><td colspan="4" class="text-danger text-center py-4">Failed to load activities.</td></tr>'; }

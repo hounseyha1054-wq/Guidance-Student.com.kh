@@ -9,6 +9,16 @@ const API_BASE = window.location.hostname === 'localhost' || window.location.hos
     : 'https://guidance-student-com-kh.onrender.com'; // ← replace with your actual Render URL
 
 /**
+ * Escape text before putting it into innerHTML, so user-supplied values
+ * (names, emails, descriptions) can never run as HTML or script.
+ */
+function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
+}
+
+/**
  * Wrapper around fetch that:
  *  - Prepends API_BASE to relative paths
  *  - Always sends cookies (credentials: 'include')

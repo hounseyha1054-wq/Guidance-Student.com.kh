@@ -1,12 +1,15 @@
 from flask import Flask, jsonify
 import os
+import secrets
 from dotenv import load_dotenv
+from werkzeug.middleware.proxy_fix import ProxyFix
 from sqlalchemy import text
 from flask_cors import CORS
 from .model.user import db
 from .model.activity import UserActivity
 from .model.teacher import Teacher, StudentNote
 from .extensions import oauth
+from .security import limiter, is_production as detect_production
 from .routes.auth import auth_bp
 from .routes.manage import manage_bp
 
@@ -24,10 +27,25 @@ def create_app():
             break
 
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or 'dev_secret_career_guidance_2026_key'
+    is_production = detect_production()
 
-    # Cross-origin cookie settings (required for Vercel → Render)
-    is_production = os.getenv('DATABASE_URL') is not None
+    # Never fall back to a key that is published in the repository:
+    # anyone who knows the key can forge a session cookie for any account.
+    secret_key = os.getenv('SECRET_KEY')
+    if not secret_key:
+        secret_key = secrets.token_hex(32)
+        print("--> WARNING: SECRET_KEY is not set. Using a random key for this process; "
+              "every restart will log all users out. Set SECRET_KEY in the environment.")
+    app.config['SECRET_KEY'] = secret_key
+
+    # Reject request bodies (profile image uploads) larger than 5 MB
+    app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
+
+    # Trust one reverse proxy (Railway / Render) so HTTPS and client IPs are seen correctly
+    if is_production:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    # Cross-origin cookie settings (required when frontend and backend are on different domains)
     app.config['SESSION_COOKIE_SAMESITE'] = 'None' if is_production else 'Lax'
     app.config['SESSION_COOKIE_SECURE'] = True if is_production else False
     app.config['SESSION_COOKIE_HTTPONLY'] = True
@@ -74,6 +92,7 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     db.init_app(app)
+    limiter.init_app(app)
 
     # Initialize OAuth (Google Sign-In server-side callback still supported)
     oauth.init_app(app)
@@ -96,6 +115,15 @@ def create_app():
     @app.errorhandler(404)
     def not_found_error(e):
         return jsonify({'error': 'Not found', 'status': 404}), 404
+
+    @app.errorhandler(413)
+    def too_large_error(e):
+        return jsonify({'success': False, 'error': 'File is too large (maximum 5 MB)', 'status': 413}), 413
+
+    @app.errorhandler(429)
+    def rate_limit_error(e):
+        return jsonify({'success': False, 'message': 'Too many attempts. Please wait a minute and try again.',
+                        'error': 'Too many requests', 'status': 429}), 429
 
     @app.errorhandler(500)
     def internal_error(e):

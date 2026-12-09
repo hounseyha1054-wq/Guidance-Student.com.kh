@@ -161,6 +161,7 @@ async function sendFirebaseUserToBackend(user) {
 
         const response = await fetch(backendBase + '/auth/firebase-login', {
             method: 'POST',
+            credentials: 'include', // required so the browser stores the session cookie
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: user.email,
@@ -175,7 +176,7 @@ async function sendFirebaseUserToBackend(user) {
 
         if (data.success) {
             sessionStorage.removeItem('pending_google_login');
-            window.location.replace(data.redirect_url || '/account');
+            window.location.replace(data.redirect === 'dashboard' ? '/dashboard' : '/account');
         } else {
             sessionStorage.removeItem('pending_google_login');
             hideRedirectProgress();

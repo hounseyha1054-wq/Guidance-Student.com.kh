@@ -5,6 +5,7 @@ Initializes default Admin account, Knowledge Base Facts, Business Rules, and Car
 """
 
 import os
+import secrets
 from .model.user import User, db
 from .model.fact import Fact
 from .model.rule import Rule
@@ -207,7 +208,12 @@ def seed_default_data():
         if not admin:
             admin_user = os.getenv('ADMIN_USERNAME', 'admin')
             admin_email = os.getenv('ADMIN_EMAIL', 'admin@gmail.com')
-            admin_pass = os.getenv('ADMIN_PASSWORD', 'Admin@123')
+            admin_pass = os.getenv('ADMIN_PASSWORD')
+            if not admin_pass:
+                # No well-known default password: generate one and show it once in the logs.
+                admin_pass = secrets.token_urlsafe(12)
+                print(f"--> [SEED] ADMIN_PASSWORD is not set. Generated admin password: {admin_pass}")
+                print("--> [SEED] Log in with it and change it, or set ADMIN_PASSWORD before first start.")
             
             admin = User(
                 username=admin_user,

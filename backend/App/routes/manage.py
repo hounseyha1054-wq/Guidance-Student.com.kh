@@ -3,7 +3,8 @@ manage.py — Knowledge base, assessment, and admin management API routes (no HT
 """
 
 from flask import Blueprint, request, jsonify, session
-from functools import wraps
+import secrets
+from ..security import login_required, admin_required, current_user
 from ..model.fact import Fact
 from ..model.rule import Rule
 from ..model.career import Career
@@ -12,26 +13,6 @@ from ..service.fact_service import FactService
 from ..service.rule_service import RuleService
 
 manage_bp = Blueprint('manage', __name__)
-
-
-def login_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user_id' not in session:
-            return jsonify({'error': 'Unauthorized'}), 401
-        return f(*args, **kwargs)
-    return decorated
-
-
-def admin_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user_id' not in session:
-            return jsonify({'error': 'Unauthorized'}), 401
-        if not session.get('is_admin'):
-            return jsonify({'error': 'Forbidden: Admin access required'}), 403
-        return f(*args, **kwargs)
-    return decorated
 
 
 # ─── Facts ────────────────────────────────────────────────────────────────────
@@ -46,7 +27,8 @@ def facts():
         items = Fact.query.all()
         return jsonify([i.to_dict() for i in items])
 
-    if not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Admin access required'}), 403
 
     data = request.get_json() or {}
@@ -69,7 +51,8 @@ def manage_fact_item(fact_id):
     if not fact:
         return jsonify({'error': 'Fact not found'}), 404
 
-    if not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Permission denied'}), 403
 
     if request.method == 'DELETE':
@@ -103,7 +86,8 @@ def rules():
         items = Rule.query.all()
         return jsonify([i.to_dict() for i in items])
 
-    if not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Admin access required'}), 403
 
     data = request.get_json() or {}
@@ -127,7 +111,8 @@ def manage_rule_item(rule_id):
     if not rule:
         return jsonify({'error': 'Rule not found'}), 404
 
-    if not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Permission denied'}), 403
 
     if request.method == 'DELETE':
@@ -237,10 +222,12 @@ def save_assessment():
     user_id = session['user_id']
     data = request.get_json() or {}
 
-    primary_career = data.get('primary_career')
-    secondary_career = data.get('secondary_career')
-    confidence = data.get('confidence', 0)
-    answers = data.get('answers', [])
+    primary_career = str(data.get('primary_career') or '').strip()[:120]
+    secondary_career = str(data.get('secondary_career') or '').strip()[:120] or None
+    try:
+        confidence = max(0, min(100, int(data.get('confidence') or 0)))
+    except (TypeError, ValueError):
+        confidence = 0
 
     if not primary_career:
         return jsonify({'error': 'primary_career required'}), 400
@@ -284,7 +271,8 @@ def manage_careers():
         careers = Career.query.all()
         return jsonify([c.to_dict() for c in careers])
 
-    if not session.get('user_id') or not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Unauthorized'}), 403
 
     data = request.get_json() or {}
@@ -302,12 +290,15 @@ def manage_careers():
         db.session.commit()
         return jsonify({'success': True, 'career': new_career.to_dict()})
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        db.session.rollback()
+        print(f"--> create career failed: {e}")
+        return jsonify({'error': 'Could not create career'}), 500
 
 
 @manage_bp.route('/api/careers/<int:career_id>', methods=['PUT', 'DELETE'])
 def manage_career_item(career_id):
-    if not session.get('user_id') or not session.get('is_admin'):
+    user = current_user()
+    if not user or not user.is_admin:
         return jsonify({'error': 'Unauthorized'}), 403
 
     career = Career.query.get(career_id)
@@ -333,10 +324,8 @@ def manage_career_item(career_id):
 # ─── Admin: User CRUD ─────────────────────────────────────────────────────────
 
 @manage_bp.route('/api/users/<int:user_id>', methods=['DELETE'])
+@admin_required
 def delete_user(user_id):
-    if not session.get('is_admin'):
-        return jsonify({'error': 'Unauthorized'}), 403
-
     current_user_id = session.get('user_id')
     if user_id == current_user_id:
         return jsonify({'error': 'Cannot delete yourself'}), 400
@@ -348,6 +337,8 @@ def delete_user(user_id):
         user = User.query.get(user_id)
         if not user:
             return jsonify({'error': 'User not found'}), 404
+        if user.is_admin:
+            return jsonify({'error': 'Administrator accounts cannot be deleted here'}), 403
 
         StudentNote.query.filter_by(student_id=user_id).delete()
         UserActivity.query.filter_by(user_id=user_id).delete()
@@ -358,27 +349,41 @@ def delete_user(user_id):
         return jsonify({'success': True})
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        print(f"--> delete user failed: {e}")
+        return jsonify({'error': 'Could not delete user'}), 500
 
 
 @manage_bp.route('/api/admin/create-student', methods=['POST'])
+@admin_required
 def create_student_admin():
-    if not session.get('is_admin'):
-        return jsonify({'error': 'Unauthorized'}), 403
-
     data = request.get_json() or {}
-    if not data.get('email'):
-        return jsonify({'error': 'Email is required'}), 400
-
-    username = data.get('username') or data.get('email').split('@')[0]
-    if User.query.filter_by(email=data.get('email')).first():
+    email = (data.get('email') or '').strip().lower()
+    if not email or '@' not in email:
+        return jsonify({'error': 'A valid email is required'}), 400
+    if User.query.filter_by(email=email).first():
         return jsonify({'error': 'Email already exists'}), 400
 
+    username = (data.get('username') or '').strip() or email.split('@')[0]
+    base_username = username
+    counter = 1
+    while User.query.filter_by(username=username).first():
+        username = f"{base_username}_{counter}"
+        counter += 1
+
+    # Random one-time password, shown to the admin once and never stored in plain text.
+    temp_password = secrets.token_urlsafe(9)
     try:
-        user = User(username=username, email=data.get('email'))
-        user.set_password('student123')
+        user = User(username=username, email=email, is_admin=False)
+        user.set_password(temp_password)
         db.session.add(user)
         db.session.commit()
-        return jsonify({'success': True, 'message': 'Student created with default password "student123"', 'user': user.to_dict()})
+        return jsonify({
+            'success': True,
+            'message': 'Student created. Give them the temporary password and ask them to change it.',
+            'temp_password': temp_password,
+            'user': user.to_dict()
+        })
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        db.session.rollback()
+        print(f"--> create student failed: {e}")
+        return jsonify({'error': 'Could not create student'}), 500

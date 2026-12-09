@@ -18,58 +18,26 @@ from ..model.teacher import Teacher, StudentNote
 from ..model.fact import Fact
 from ..model.rule import Rule
 from ..model.career import Career
-from functools import wraps
 from collections import OrderedDict
+from sqlalchemy import func
+from ..security import (login_required, admin_required, teacher_required,
+                        limiter, verify_firebase_token)
 
 auth_bp = Blueprint('auth', __name__)
 
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '..', '..', 'uploads')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+MIN_PASSWORD_LENGTH = 8
 
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
-# ─── Decorators ───────────────────────────────────────────────────────────────
-
-def login_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user_id' not in session:
-            return jsonify({'error': 'Unauthorized', 'redirect': '/login'}), 401
-        return f(*args, **kwargs)
-    return decorated
-
-
-def admin_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user_id' not in session:
-            return jsonify({'error': 'Unauthorized', 'redirect': '/login'}), 401
-        user = User.query.get(session['user_id'])
-        if not user or not user.is_admin:
-            return jsonify({'error': 'Forbidden: Admin access required'}), 403
-        return f(*args, **kwargs)
-    return decorated
-
-
-def teacher_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'teacher_id' not in session:
-            return jsonify({'error': 'Unauthorized', 'redirect': '/login'}), 401
-        teacher = Teacher.query.get(session['teacher_id'])
-        if not teacher:
-            session.clear()
-            return jsonify({'error': 'Teacher session invalid'}), 401
-        return f(*args, **kwargs)
-    return decorated
-
-
 # ─── Auth Endpoints ───────────────────────────────────────────────────────────
 
 @auth_bp.route('/api/login', methods=['POST'])
+@limiter.limit('30 per minute')
 def api_login():
     data = request.get_json() or {}
     ident = (data.get('username') or data.get('email') or '').strip()
@@ -121,6 +89,7 @@ def api_login():
 
 
 @auth_bp.route('/api/register', methods=['POST'])
+@limiter.limit('20 per minute')
 def api_register():
     data = request.get_json() or {}
     email = (data.get('email') or '').strip().lower()
@@ -159,15 +128,29 @@ def api_register():
 
 
 @auth_bp.route('/auth/firebase-login', methods=['POST'])
+@limiter.limit('30 per minute')
 def firebase_login():
-    """Handle client-side Firebase authentication (Google Sign-In)."""
+    """Handle client-side Firebase authentication (Google Sign-In).
+
+    The identity comes only from the verified Firebase ID token.
+    The email/displayName fields in the request body are ignored.
+    """
     data = request.get_json() or {}
-    email = (data.get('email') or '').strip().lower()
-    display_name = (data.get('displayName') or '').strip()
     user_type = data.get('user_type', 'user')
+
+    try:
+        claims = verify_firebase_token(data.get('idToken'))
+    except Exception as e:
+        print(f"--> Firebase token rejected: {e}")
+        return jsonify({'success': False, 'message': 'Google sign-in could not be verified. Please try again.'}), 401
+
+    email = (claims.get('email') or '').strip().lower()
+    display_name = (claims.get('name') or '').strip()
 
     if not email:
         return jsonify({'success': False, 'message': 'Email is required from authentication provider.'}), 400
+    if not claims.get('email_verified'):
+        return jsonify({'success': False, 'message': 'This Google account email is not verified.'}), 403
 
     user = User.query.filter_by(email=email).first()
     if not user:
@@ -250,18 +233,21 @@ def update_profile():
     else:
         data = request.get_json() or {}
 
-    if data.get('email'):
-        existing = User.query.filter_by(email=data['email']).first()
+    new_email = (data.get('email') or '').strip().lower()
+    if new_email:
+        if '@' not in new_email:
+            return jsonify({'success': False, 'error': 'Invalid email address'}), 400
+        existing = User.query.filter_by(email=new_email).first()
         if existing and existing.id != user.id:
-            return jsonify({'success': False, 'error': 'Email already in use'})
-        user.email = data['email']
+            return jsonify({'success': False, 'error': 'Email already in use'}), 400
+        user.email = new_email
 
     for field in ['first_name', 'last_name', 'phone']:
         if field in data:
             setattr(user, field, data[field])
 
     if data.get('password'):
-        if len(data['password']) < 8:
+        if len(data['password']) < MIN_PASSWORD_LENGTH:
             return jsonify({'success': False, 'error': 'Password must be at least 8 characters'}), 400
         user.set_password(data['password'])
 
@@ -292,10 +278,14 @@ def serve_upload(filename):
 @login_required
 def save_activity():
     data = request.get_json() or {}
+    activity_type = str(data.get('activity_type') or 'general')[:80]
+    if activity_type == 'assessment_completed':
+        # Only /api/save-assessment may record a completed assessment.
+        return jsonify({'error': 'Invalid activity_type'}), 400
     activity = UserActivity(
         user_id=session['user_id'],
-        activity_type=data.get('activity_type', 'general'),
-        description=data.get('description', ''),
+        activity_type=activity_type,
+        description=str(data.get('description') or '')[:2000],
         score=data.get('score'),
         duration_seconds=data.get('duration_seconds'),
         additional_data=data.get('additional_data')
@@ -355,17 +345,30 @@ def admin_list_users():
         users_q = users_q.filter(User.username.ilike(f"%{search}%"))
     users = users_q.all()
 
-    # Build activity counts and latest activity
+    # Activity counts for all users in one query
+    counts = dict(
+        db.session.query(UserActivity.user_id, func.count(UserActivity.id))
+        .group_by(UserActivity.user_id).all()
+    )
+
+    # Latest activity per user in one query
+    latest_sub = db.session.query(
+        UserActivity.user_id.label('uid'),
+        func.max(UserActivity.id).label('latest_id')
+    )
+    if activity_type:
+        latest_sub = latest_sub.filter(UserActivity.activity_type == activity_type)
+    latest_sub = latest_sub.group_by(UserActivity.user_id).subquery()
+    latest_rows = UserActivity.query.join(
+        latest_sub, UserActivity.id == latest_sub.c.latest_id
+    ).all()
+    latest_by_user = {a.user_id: a for a in latest_rows}
+
     result = []
     for u in users:
-        latest_q = UserActivity.query.filter_by(user_id=u.id)
-        if activity_type:
-            latest_q = latest_q.filter_by(activity_type=activity_type)
-        latest = latest_q.order_by(UserActivity.created_at.desc()).first()
-        count = UserActivity.query.filter_by(user_id=u.id).count()
-
+        latest = latest_by_user.get(u.id)
         u_dict = u.to_dict()
-        u_dict['activity_count'] = count
+        u_dict['activity_count'] = counts.get(u.id, 0)
         u_dict['latest_activity'] = latest.to_dict() if latest else None
         result.append(u_dict)
 
@@ -398,10 +401,12 @@ def admin_stats():
     for u in users_with_career:
         career_counts[u.recommended_career] = career_counts.get(u.recommended_career, 0) + 1
 
+    careers_by_title = {c.title: c for c in Career.query.all()}
+
     career_stats = []
     total_rec = len(users_with_career)
     for name, count in career_counts.items():
-        career_obj = Career.query.filter_by(title=name).first()
+        career_obj = careers_by_title.get(name)
         avg_salary = None
         if career_obj and career_obj.min_salary and career_obj.max_salary:
             avg_salary = f"${(career_obj.min_salary + career_obj.max_salary) // 2000}K"
@@ -418,16 +423,16 @@ def admin_stats():
     for m in ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']:
         monthly_counts[m] = 0
     current_year = datetime.now().year
-    for u in User.query.all():
-        if u.created_at and u.created_at.year == current_year:
-            m = u.created_at.strftime('%b')
+    for (created_at,) in db.session.query(User.created_at).all():
+        if created_at and created_at.year == current_year:
+            m = created_at.strftime('%b')
             if m in monthly_counts:
                 monthly_counts[m] += 1
 
     # Category pie chart
     categories = {}
     for u in users_with_career:
-        c = Career.query.filter_by(title=u.recommended_career).first()
+        c = careers_by_title.get(u.recommended_career)
         cat = c.category if c else 'Other'
         categories[cat] = categories.get(cat, 0) + 1
 
@@ -463,9 +468,9 @@ def admin_export_activities():
     si = io.StringIO()
     writer = csv.writer(si)
     writer.writerow(['id', 'user_id', 'username', 'activity_type', 'description', 'score', 'duration_seconds', 'created_at', 'additional_data'])
+    usernames = dict(db.session.query(User.id, User.username).all())
     for r in rows:
-        u = User.query.get(r.user_id)
-        username = u.username if u else ''
+        username = usernames.get(r.user_id, '')
         additional = r.additional_data if r.additional_data is not None else ''
         writer.writerow([r.id, r.user_id, username, r.activity_type,
                          (r.description or '').replace('\n', ' '),
@@ -491,8 +496,14 @@ def admin_teachers():
     if not data.get('email') or not data.get('username'):
         return jsonify({'error': 'email and username required'}), 400
 
-    if Teacher.query.filter_by(email=data['email']).first():
-        return jsonify({'error': 'Email already exists'}), 400
+    password = data.get('password') or ''
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return jsonify({'error': f'password is required (at least {MIN_PASSWORD_LENGTH} characters)'}), 400
+
+    if Teacher.query.filter(
+        (Teacher.email == data['email']) | (Teacher.username == data['username'])
+    ).first():
+        return jsonify({'error': 'Email or username already exists'}), 400
 
     teacher = Teacher(
         username=data['username'],
@@ -502,7 +513,7 @@ def admin_teachers():
         department=data.get('department', ''),
         phone=data.get('phone', '')
     )
-    teacher.set_password(data.get('password', 'teacher123'))
+    teacher.set_password(password)
     db.session.add(teacher)
     db.session.commit()
     return jsonify({'success': True, 'teacher': teacher.to_dict()}), 201
@@ -531,11 +542,20 @@ def teacher_dashboard_data():
 @teacher_required
 def save_teacher_note():
     data = request.get_json() or {}
+    student = User.query.get(data.get('student_id')) if data.get('student_id') else None
+    if not student or student.is_admin:
+        return jsonify({'error': 'Student not found'}), 404
+    note_text = str(data.get('note_text') or '').strip()
+    if not note_text:
+        return jsonify({'error': 'note_text is required'}), 400
+    note_type = data.get('note_type') or 'general'
+    if note_type not in ('general', 'progress', 'concern', 'achievement'):
+        note_type = 'general'
     note = StudentNote(
         teacher_id=session['teacher_id'],
-        student_id=data.get('student_id'),
-        note_text=data.get('note_text', ''),
-        note_type=data.get('note_type', 'general')
+        student_id=student.id,
+        note_text=note_text[:5000],
+        note_type=note_type
     )
     db.session.add(note)
     db.session.commit()

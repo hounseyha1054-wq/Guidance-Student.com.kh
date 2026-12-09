@@ -5,7 +5,7 @@ security.py — Shared auth guards, rate limiter, and Firebase token verificatio
 import os
 from functools import wraps
 
-from flask import jsonify, session
+from flask import jsonify, request, session
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from google.auth.transport import requests as google_requests
@@ -16,8 +16,24 @@ from .model.teacher import Teacher
 
 # In-memory storage is enough for a single gunicorn worker.
 # Set RATELIMIT_STORAGE_URI (e.g. a Redis URL) if you scale to several workers.
+def client_ip():
+    """The visitor's own address for per-person rate limits.
+
+    The website forwards API calls through its own host, so the address that connects
+    to this server is the website's, shared by every visitor. The visitor's address is
+    the first entry of X-Forwarded-For. That header can be forged by someone calling
+    this server directly, so rate-limited routes also carry a wider limit on the
+    connecting address (see PER_CONNECTION_LIMIT).
+    """
+    forwarded = request.headers.get('X-Forwarded-For', '').split(',')[0].strip()
+    return forwarded or get_remote_address()
+
+
+# Second, wider limit keyed on the connecting address, which cannot be forged.
+PER_CONNECTION_LIMIT = '300 per minute'
+
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=client_ip,
     storage_uri=os.getenv('RATELIMIT_STORAGE_URI', 'memory://'),
 )
 

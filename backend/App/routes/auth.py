@@ -20,8 +20,9 @@ from ..model.rule import Rule
 from ..model.career import Career
 from collections import OrderedDict
 from sqlalchemy import func
+from flask_limiter.util import get_remote_address
 from ..security import (login_required, admin_required, teacher_required,
-                        limiter, verify_firebase_token)
+                        limiter, verify_firebase_token, PER_CONNECTION_LIMIT)
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -38,6 +39,7 @@ def allowed_file(filename):
 
 @auth_bp.route('/api/login', methods=['POST'])
 @limiter.limit('30 per minute')
+@limiter.limit(PER_CONNECTION_LIMIT, key_func=get_remote_address)
 def api_login():
     data = request.get_json() or {}
     ident = (data.get('username') or data.get('email') or '').strip()
@@ -90,6 +92,7 @@ def api_login():
 
 @auth_bp.route('/api/register', methods=['POST'])
 @limiter.limit('20 per minute')
+@limiter.limit(PER_CONNECTION_LIMIT, key_func=get_remote_address)
 def api_register():
     data = request.get_json() or {}
     email = (data.get('email') or '').strip().lower()
@@ -129,6 +132,7 @@ def api_register():
 
 @auth_bp.route('/auth/firebase-login', methods=['POST'])
 @limiter.limit('30 per minute')
+@limiter.limit(PER_CONNECTION_LIMIT, key_func=get_remote_address)
 def firebase_login():
     """Handle client-side Firebase authentication (Google Sign-In).
 

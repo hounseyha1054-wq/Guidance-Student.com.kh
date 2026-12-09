@@ -3,12 +3,15 @@
  * All fetch calls go through here so the backend URL is configured in one place.
  */
 
-// Local development talks to the Flask server on port 5000 of the same host
-// (same host name, so the session cookie is accepted). Production talks to Render.
+// Local development talks to the Flask server on port 5000 of the same host.
+//
+// In production the API is called on the site's OWN address (/api/..., /auth/..., /uploads/...);
+// vercel.json forwards those paths to the backend on Render. This keeps the login cookie
+// "first-party". Safari (iPhone, iPad, Mac) and other privacy browsers throw away cookies
+// set by a different site, which made every sign-in fail there.
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const API_BASE = IS_LOCAL
-    ? `http://${window.location.hostname}:5000`
-    : 'https://guidance-student-com-kh.onrender.com';
+const BACKEND_URL = 'https://guidance-student-com-kh.onrender.com';
+let API_BASE = IS_LOCAL ? `http://${window.location.hostname}:5000` : '';
 
 /**
  * Escape text before putting it into innerHTML, so user-supplied values
@@ -34,7 +37,15 @@ async function apiFetch(path, options = {}) {
         headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(API_BASE + path, { ...options, credentials: 'include', headers });
+    let response = await fetch(API_BASE + path, { ...options, credentials: 'include', headers });
+
+    // Safety net: if this host does not forward API paths (the page is served somewhere
+    // without the vercel.json rewrites), talk to the backend directly as before.
+    const isJson = (response.headers.get('content-type') || '').includes('json');
+    if (!IS_LOCAL && API_BASE === '' && !isJson && [404, 405].includes(response.status)) {
+        API_BASE = BACKEND_URL;
+        response = await fetch(API_BASE + path, { ...options, credentials: 'include', headers });
+    }
 
     if (response.status === 401) {
         const data = await response.clone().json().catch(() => ({}));

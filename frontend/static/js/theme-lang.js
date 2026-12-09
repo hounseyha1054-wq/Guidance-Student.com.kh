@@ -518,6 +518,175 @@
     // DYNAMIC QUESTION & DOMAIN TRANSLATIONS
     // ==========================================
     const questionTranslations = {
+        // Extra career fields (same text as backend/App/seed_fields.py)
+        "Do you enjoy figuring out how machines and engines work?": {
+            en: "Do you enjoy figuring out how machines and engines work?",
+            kh: "តើអ្នកចូលចិត្តស្វែងយល់ពីរបៀបដែលម៉ាស៊ីន និងគ្រឿងយន្តដំណើរការដែរឬទេ?"
+        },
+        "Are you interested in designing buildings, roads, or bridges?": {
+            en: "Are you interested in designing buildings, roads, or bridges?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការរចនាអគារ ផ្លូវ ឬស្ពានដែរឬទេ?"
+        },
+        "Do you enjoy working with electricity, circuits, or electronics?": {
+            en: "Do you enjoy working with electricity, circuits, or electronics?",
+            kh: "តើអ្នកចូលចិត្តធ្វើការជាមួយអគ្គិសនី សៀគ្វី ឬគ្រឿងអេឡិចត្រូនិកដែរឬទេ?"
+        },
+        "Do you like using mathematics and physics to solve practical problems?": {
+            en: "Do you like using mathematics and physics to solve practical problems?",
+            kh: "តើអ្នកចូលចិត្តប្រើគណិតវិទ្យា និងរូបវិទ្យាដើម្បីដោះស្រាយបញ្ហាជាក់ស្តែងដែរឬទេ?"
+        },
+        "Do you enjoy building or repairing things with your hands?": {
+            en: "Do you enjoy building or repairing things with your hands?",
+            kh: "តើអ្នកចូលចិត្តបង្កើត ឬជួសជុលរបស់របរដោយដៃរបស់អ្នកដែរឬទេ?"
+        },
+        "Are you interested in drawing technical plans or 3D models?": {
+            en: "Are you interested in drawing technical plans or 3D models?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការគូរប្លង់បច្ចេកទេស ឬគំរូ 3D ដែរឬទេ?"
+        },
+        "Would you enjoy supervising work on a construction site?": {
+            en: "Would you enjoy supervising work on a construction site?",
+            kh: "តើអ្នកចង់ត្រួតពិនិត្យការងារនៅការដ្ឋានសំណង់ដែរឬទេ?"
+        },
+        "Do you enjoy explaining ideas so that other people understand them?": {
+            en: "Do you enjoy explaining ideas so that other people understand them?",
+            kh: "តើអ្នកចូលចិត្តពន្យល់គំនិតឱ្យអ្នកដទៃយល់ដែរឬទេ?"
+        },
+        "Are you patient when helping someone who learns slowly?": {
+            en: "Are you patient when helping someone who learns slowly?",
+            kh: "តើអ្នកមានភាពអត់ធ្មត់ពេលជួយអ្នកដែលរៀនយឺតដែរឬទេ?"
+        },
+        "Do you enjoy working with children or teenagers?": {
+            en: "Do you enjoy working with children or teenagers?",
+            kh: "តើអ្នកចូលចិត្តធ្វើការជាមួយកុមារ ឬយុវវ័យដែរឬទេ?"
+        },
+        "Are you interested in how people learn and develop?": {
+            en: "Are you interested in how people learn and develop?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើរបៀបដែលមនុស្សរៀនសូត្រ និងអភិវឌ្ឍខ្លួនដែរឬទេ?"
+        },
+        "Would you enjoy preparing lessons and speaking in front of a class?": {
+            en: "Would you enjoy preparing lessons and speaking in front of a class?",
+            kh: "តើអ្នកចង់រៀបចំមេរៀន និងនិយាយនៅមុខថ្នាក់រៀនដែរឬទេ?"
+        },
+        "Do you like listening to people and giving them advice about their problems?": {
+            en: "Do you like listening to people and giving them advice about their problems?",
+            kh: "តើអ្នកចូលចិត្តស្តាប់អ្នកដទៃ និងផ្តល់ដំបូន្មានអំពីបញ្ហារបស់ពួកគេដែរឬទេ?"
+        },
+        "Are you interested in teaching languages such as English or Khmer?": {
+            en: "Are you interested in teaching languages such as English or Khmer?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការបង្រៀនភាសា ដូចជាភាសាអង់គ្លេស ឬភាសាខ្មែរដែរឬទេ?"
+        },
+        "Do you enjoy working with numbers and calculations?": {
+            en: "Do you enjoy working with numbers and calculations?",
+            kh: "តើអ្នកចូលចិត្តធ្វើការជាមួយលេខ និងការគណនាដែរឬទេ?"
+        },
+        "Are you careful and accurate when checking details?": {
+            en: "Are you careful and accurate when checking details?",
+            kh: "តើអ្នកមានភាពប្រុងប្រយ័ត្ន និងសុក្រឹតពេលពិនិត្យព័ត៌មានលម្អិតដែរឬទេ?"
+        },
+        "Are you interested in how banks, loans, and interest work?": {
+            en: "Are you interested in how banks, loans, and interest work?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើរបៀបដែលធនាគារ ប្រាក់កម្ចី និងការប្រាក់ដំណើរការដែរឬទេ?"
+        },
+        "Do you enjoy tracking income, expenses, or budgets?": {
+            en: "Do you enjoy tracking income, expenses, or budgets?",
+            kh: "តើអ្នកចូលចិត្តតាមដានចំណូល ចំណាយ ឬថវិកាដែរឬទេ?"
+        },
+        "Are you interested in investing, stocks, or financial markets?": {
+            en: "Are you interested in investing, stocks, or financial markets?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការវិនិយោគ ភាគហ៊ុន ឬទីផ្សារហិរញ្ញវត្ថុដែរឬទេ?"
+        },
+        "Would you enjoy preparing financial reports or tax documents?": {
+            en: "Would you enjoy preparing financial reports or tax documents?",
+            kh: "តើអ្នកចង់រៀបចំរបាយការណ៍ហិរញ្ញវត្ថុ ឬឯកសារពន្ធដារដែរឬទេ?"
+        },
+        "Do you like finding mistakes in records or spreadsheets?": {
+            en: "Do you like finding mistakes in records or spreadsheets?",
+            kh: "តើអ្នកចូលចិត្តស្វែងរកកំហុសក្នុងបញ្ជី ឬតារាងទិន្នន័យដែរឬទេ?"
+        },
+        "Do you care strongly about fairness and justice?": {
+            en: "Do you care strongly about fairness and justice?",
+            kh: "តើអ្នកយកចិត្តទុកដាក់ខ្លាំងលើភាពស្មើភាព និងយុត្តិធម៌ដែរឬទេ?"
+        },
+        "Do you enjoy debating and defending your opinion with evidence?": {
+            en: "Do you enjoy debating and defending your opinion with evidence?",
+            kh: "តើអ្នកចូលចិត្តជជែកវែកញែក និងការពារទស្សនៈរបស់អ្នកដោយភស្តុតាងដែរឬទេ?"
+        },
+        "Are you interested in laws, rights, and how courts work?": {
+            en: "Are you interested in laws, rights, and how courts work?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើច្បាប់ សិទ្ធិ និងរបៀបដែលតុលាការដំណើរការដែរឬទេ?"
+        },
+        "Would you like to protect people and keep your community safe?": {
+            en: "Would you like to protect people and keep your community safe?",
+            kh: "តើអ្នកចង់ការពារប្រជាជន និងរក្សាសុវត្ថិភាពសហគមន៍របស់អ្នកដែរឬទេ?"
+        },
+        "Are you interested in government, politics, or public policy?": {
+            en: "Are you interested in government, politics, or public policy?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើរដ្ឋាភិបាល នយោបាយ ឬគោលនយោបាយសាធារណៈដែរឬទេ?"
+        },
+        "Do you enjoy reading long documents carefully to find important details?": {
+            en: "Do you enjoy reading long documents carefully to find important details?",
+            kh: "តើអ្នកចូលចិត្តអានឯកសារវែងៗដោយយកចិត្តទុកដាក់ ដើម្បីរកចំណុចសំខាន់ៗដែរឬទេ?"
+        },
+        "Would you like to help solve problems in your community or village?": {
+            en: "Would you like to help solve problems in your community or village?",
+            kh: "តើអ្នកចង់ជួយដោះស្រាយបញ្ហានៅក្នុងសហគមន៍ ឬភូមិរបស់អ្នកដែរឬទេ?"
+        },
+        "Do you enjoy welcoming and serving guests?": {
+            en: "Do you enjoy welcoming and serving guests?",
+            kh: "តើអ្នកចូលចិត្តស្វាគមន៍ និងបម្រើភ្ញៀវដែរឬទេ?"
+        },
+        "Are you interested in cooking or creating new dishes?": {
+            en: "Are you interested in cooking or creating new dishes?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការធ្វើម្ហូប ឬបង្កើតមុខម្ហូបថ្មីៗដែរឬទេ?"
+        },
+        "Do you enjoy traveling and learning about other cultures?": {
+            en: "Do you enjoy traveling and learning about other cultures?",
+            kh: "តើអ្នកចូលចិត្តធ្វើដំណើរ និងស្វែងយល់ពីវប្បធម៌ផ្សេងៗដែរឬទេ?"
+        },
+        "Would you enjoy guiding visitors around temples and historical sites?": {
+            en: "Would you enjoy guiding visitors around temples and historical sites?",
+            kh: "តើអ្នកចង់នាំភ្ញៀវទេសចរទស្សនាប្រាសាទ និងតំបន់ប្រវត្តិសាស្ត្រដែរឬទេ?"
+        },
+        "Do you stay calm and polite when a customer is unhappy?": {
+            en: "Do you stay calm and polite when a customer is unhappy?",
+            kh: "តើអ្នកនៅតែស្ងប់ស្ងាត់ និងគួរសម ពេលអតិថិជនមិនពេញចិត្តដែរឬទេ?"
+        },
+        "Do you enjoy organizing events, parties, or ceremonies?": {
+            en: "Do you enjoy organizing events, parties, or ceremonies?",
+            kh: "តើអ្នកចូលចិត្តរៀបចំព្រឹត្តិការណ៍ ពិធីជប់លៀង ឬពិធីផ្សេងៗដែរឬទេ?"
+        },
+        "Are you comfortable speaking foreign languages with visitors?": {
+            en: "Are you comfortable speaking foreign languages with visitors?",
+            kh: "តើអ្នកមានទំនុកចិត្តក្នុងការនិយាយភាសាបរទេសជាមួយភ្ញៀវដែរឬទេ?"
+        },
+        "Do you enjoy working outdoors more than in an office?": {
+            en: "Do you enjoy working outdoors more than in an office?",
+            kh: "តើអ្នកចូលចិត្តធ្វើការនៅខាងក្រៅ ជាងនៅក្នុងការិយាល័យដែរឬទេ?"
+        },
+        "Are you interested in growing crops, vegetables, or fruit?": {
+            en: "Are you interested in growing crops, vegetables, or fruit?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការដាំដំណាំ បន្លែ ឬផ្លែឈើដែរឬទេ?"
+        },
+        "Do you enjoy caring for animals?": {
+            en: "Do you enjoy caring for animals?",
+            kh: "តើអ្នកចូលចិត្តថែទាំសត្វដែរឬទេ?"
+        },
+        "Are you concerned about protecting forests, rivers, and wildlife?": {
+            en: "Are you concerned about protecting forests, rivers, and wildlife?",
+            kh: "តើអ្នកខ្វល់ខ្វាយអំពីការការពារព្រៃឈើ ទន្លេ និងសត្វព្រៃដែរឬទេ?"
+        },
+        "Are you interested in how weather, soil, and water affect farming?": {
+            en: "Are you interested in how weather, soil, and water affect farming?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើរបៀបដែលអាកាសធាតុ ដី និងទឹកជះឥទ្ធិពលដល់កសិកម្មដែរឬទេ?"
+        },
+        "Would you like to help farmers produce more food with modern methods?": {
+            en: "Would you like to help farmers produce more food with modern methods?",
+            kh: "តើអ្នកចង់ជួយកសិករផលិតស្បៀងអាហារឱ្យបានច្រើនជាងមុន ដោយវិធីសាស្ត្រទំនើបដែរឬទេ?"
+        },
+        "Are you interested in reducing pollution and waste?": {
+            en: "Are you interested in reducing pollution and waste?",
+            kh: "តើអ្នកចាប់អារម្មណ៍លើការកាត់បន្ថយការបំពុល និងកាកសំណល់ដែរឬទេ?"
+        },
         "Do you enjoy writing or reading code?": {
             en: "Do you enjoy writing or reading code?",
             kh: "តើអ្នកចូលចិត្តសរសេរ ឬអានកូដកុំព្យូទ័រដែរឬទេ?"
@@ -629,6 +798,12 @@
     };
 
     const categoryMap = {
+        "engineering": { en: "Engineering", kh: "វិស្វកម្ម (Engineering)" },
+        "education": { en: "Education", kh: "អប់រំ (Education)" },
+        "finance": { en: "Finance", kh: "ហិរញ្ញវត្ថុ (Finance)" },
+        "law & public service": { en: "Law & Public Service", kh: "ច្បាប់ និងសេវាសាធារណៈ (Law & Public Service)" },
+        "hospitality & tourism": { en: "Hospitality & Tourism", kh: "បដិសណ្ឋារកិច្ច និងទេសចរណ៍ (Hospitality & Tourism)" },
+        "agriculture & environment": { en: "Agriculture & Environment", kh: "កសិកម្ម និងបរិស្ថាន (Agriculture & Environment)" },
         "technology": { en: "Technology", kh: "បច្ចេកវិទ្យា (Technology)" },
         "business": { en: "Business", kh: "ពាណិជ្ជកម្ម (Business)" },
         "creative": { en: "Creative", kh: "ការច្នៃប្រឌិត (Creative)" },
@@ -637,6 +812,29 @@
     };
 
     const careerMap = {
+        "civil engineer": { en: "Civil Engineer", kh: "វិស្វករសំណង់ស៊ីវិល (Civil Engineer)" },
+        "mechanical engineer": { en: "Mechanical Engineer", kh: "វិស្វករមេកានិក (Mechanical Engineer)" },
+        "electrical engineer": { en: "Electrical Engineer", kh: "វិស្វករអគ្គិសនី (Electrical Engineer)" },
+        "architect": { en: "Architect", kh: "ស្ថាបត្យករ (Architect)" },
+        "primary school teacher": { en: "Primary School Teacher", kh: "គ្រូបង្រៀនបឋមសិក្សា (Primary School Teacher)" },
+        "high school teacher": { en: "High School Teacher", kh: "គ្រូបង្រៀនវិទ្យាល័យ (High School Teacher)" },
+        "school counselor": { en: "School Counselor", kh: "អ្នកប្រឹក្សាយោបល់សាលា (School Counselor)" },
+        "language teacher": { en: "Language Teacher", kh: "គ្រូបង្រៀនភាសា (Language Teacher)" },
+        "accountant": { en: "Accountant", kh: "គណនេយ្យករ (Accountant)" },
+        "bank officer": { en: "Bank Officer", kh: "មន្ត្រីធនាគារ (Bank Officer)" },
+        "financial analyst": { en: "Financial Analyst", kh: "អ្នកវិភាគហិរញ្ញវត្ថុ (Financial Analyst)" },
+        "auditor": { en: "Auditor", kh: "សវនករ (Auditor)" },
+        "lawyer": { en: "Lawyer", kh: "មេធាវី (Lawyer)" },
+        "police officer": { en: "Police Officer", kh: "មន្ត្រីនគរបាល (Police Officer)" },
+        "public administrator": { en: "Public Administrator", kh: "មន្ត្រីរដ្ឋបាលសាធារណៈ (Public Administrator)" },
+        "legal assistant": { en: "Legal Assistant", kh: "ជំនួយការផ្នែកច្បាប់ (Legal Assistant)" },
+        "hotel manager": { en: "Hotel Manager", kh: "អ្នកគ្រប់គ្រងសណ្ឋាគារ (Hotel Manager)" },
+        "chef": { en: "Chef", kh: "ចុងភៅ (Chef)" },
+        "tour guide": { en: "Tour Guide", kh: "មគ្គុទ្ទេសក៍ទេសចរណ៍ (Tour Guide)" },
+        "event planner": { en: "Event Planner", kh: "អ្នករៀបចំព្រឹត្តិការណ៍ (Event Planner)" },
+        "agronomist": { en: "Agronomist", kh: "អ្នកជំនាញកសិកម្ម (Agronomist)" },
+        "veterinarian": { en: "Veterinarian", kh: "ពេទ្យសត្វ (Veterinarian)" },
+        "environmental officer": { en: "Environmental Officer", kh: "មន្ត្រីបរិស្ថាន (Environmental Officer)" },
         "software developer": { en: "Software Developer", kh: "អ្នកអភិវឌ្ឍន៍សូហ្វវែរ (Software Developer)" },
         "web developer": { en: "Web Developer", kh: "អ្នកអភិវឌ្ឍន៍គេហទំព័រ (Web Developer)" },
         "web developers": { en: "Web Developer", kh: "អ្នកអភិវឌ្ឍន៍គេហទំព័រ (Web Developer)" },

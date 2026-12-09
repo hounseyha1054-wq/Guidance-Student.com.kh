@@ -13,6 +13,7 @@ from ..model.career import Career
 from ..model.user import User, db
 from ..service.fact_service import FactService
 from ..service.rule_service import RuleService
+from ..seed_fields import EXTRA_QUESTIONS_KH, EXTRA_CATEGORIES_KH
 
 manage_bp = Blueprint('manage', __name__)
 
@@ -177,6 +178,10 @@ CATEGORY_TRANSLATIONS_KH = {
     "science": "វិទ្យាសាស្ត្រ (Science)",
     "general": "ទូទៅ (General)"
 }
+
+# Khmer text for the extra career fields lives next to their English text in seed_fields.py.
+QUESTION_TRANSLATIONS_KH.update(EXTRA_QUESTIONS_KH)
+CATEGORY_TRANSLATIONS_KH.update(EXTRA_CATEGORIES_KH)
 
 
 @manage_bp.route('/api/assessment-questions', methods=['GET'])

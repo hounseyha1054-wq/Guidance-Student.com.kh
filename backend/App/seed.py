@@ -9,7 +9,17 @@ import secrets
 from .model.user import User, db
 from .model.fact import Fact
 from .model.rule import Rule
+from sqlalchemy import func
 from .model.career import Career
+from .seed_fields import EXTRA_FIELDS
+
+
+class SeedPack(db.Model):
+    """Remembers which extra career fields were installed, so that a field an
+    administrator later deletes is not put back at the next start."""
+    __tablename__ = 'seed_packs'
+
+    name = db.Column(db.String(80), primary_key=True)
 
 DEFAULT_FACTS = [
     # Technology
@@ -264,6 +274,40 @@ def seed_default_data():
             db.session.commit()
             print(f"--> [SEED] Inserted {len(DEFAULT_CAREERS)} career definitions.")
 
+        # 5. Extra career fields (Engineering, Education, Finance, ...). Each is installed once,
+        #    also into a database that was created before the field existed.
+        seed_extra_fields(admin_id)
+
     except Exception as e:
         db.session.rollback()
         print(f"--> [SEED WARNING] Database seeding skipped: {e}")
+
+
+def seed_extra_fields(admin_id):
+    SeedPack.__table__.create(db.engine, checkfirst=True)
+    installed = {row.name for row in SeedPack.query.all()}
+
+    for field in EXTRA_FIELDS:
+        category = field["category"]
+        if category in installed:
+            continue
+
+        # Leave a field alone if an administrator has already built it by hand.
+        key = category.lower()
+        in_use = (Fact.query.filter(func.lower(Fact.category) == key).first()
+                  or Rule.query.filter(func.lower(Rule.domain) == key).first())
+        if not in_use:
+            for content, _kh in field["facts"]:
+                db.session.add(Fact(user_id=admin_id, category=category, content=content))
+            for title, description in field["rules"]:
+                db.session.add(Rule(user_id=admin_id, domain=category, title=title, description=description))
+            for career in field["careers"]:
+                exists = Career.query.filter(func.lower(Career.title) == career["title"].lower()).first()
+                if not exists:
+                    details = {k: v for k, v in career.items() if k != "kh"}
+                    db.session.add(Career(category=category, **details))
+            print(f"--> [SEED] Added career field '{category}': {len(field['facts'])} facts, "
+                  f"{len(field['rules'])} rules, {len(field['careers'])} careers.")
+
+        db.session.add(SeedPack(name=category))
+        db.session.commit()

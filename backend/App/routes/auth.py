@@ -423,7 +423,7 @@ def admin_stats():
     for m in ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']:
         monthly_counts[m] = 0
     current_year = datetime.now().year
-    for (created_at,) in db.session.query(User.created_at).all():
+    for (created_at,) in db.session.query(User.created_at).filter(User.is_admin.isnot(True)).all():
         if created_at and created_at.year == current_year:
             m = created_at.strftime('%b')
             if m in monthly_counts:

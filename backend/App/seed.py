@@ -12,6 +12,7 @@ from .model.rule import Rule
 from sqlalchemy import func
 from .model.career import Career
 from .seed_fields import EXTRA_FIELDS
+from .seed_salaries import CAMBODIA_SALARIES
 
 
 class SeedPack(db.Model):
@@ -82,8 +83,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Software Developer",
         "category": "Technology",
-        "min_salary": 65000,
-        "max_salary": 125000,
+        "min_salary": 4800,
+        "max_salary": 18000,
         "description": "Designs, develops, and maintains software applications, algorithms, and backend systems.",
         "required_skills": "Python, JavaScript, Git, Algorithms, System Design",
         "education_requirements": "Bachelor's degree in Computer Science or equivalent practical portfolio."
@@ -91,8 +92,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Web Developers",
         "category": "Technology",
-        "min_salary": 50000,
-        "max_salary": 95000,
+        "min_salary": 4200,
+        "max_salary": 14400,
         "description": "Builds and optimizes interactive, responsive web applications and APIs.",
         "required_skills": "HTML5, CSS3, JavaScript, React, Node.js, REST APIs",
         "education_requirements": "Associate or Bachelor's degree in Web Development or relevant bootcamps."
@@ -100,8 +101,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Data Analyst",
         "category": "Technology",
-        "min_salary": 55000,
-        "max_salary": 105000,
+        "min_salary": 4800,
+        "max_salary": 15600,
         "description": "Analyzes complex datasets to extract insights, identify trends, and inform strategic decisions.",
         "required_skills": "SQL, Python, Excel, PowerBI, Statistics, Tableau",
         "education_requirements": "Bachelor's in Statistics, Computer Science, Economics, or related field."
@@ -109,8 +110,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Cybersecurity Analyst",
         "category": "Technology",
-        "min_salary": 70000,
-        "max_salary": 130000,
+        "min_salary": 6000,
+        "max_salary": 21600,
         "description": "Monitors and protects computer networks, systems, and sensitive data from cyber threats.",
         "required_skills": "Network Security, Linux, Penetration Testing, Firewalls, Cryptography",
         "education_requirements": "Bachelor's degree in Cybersecurity, Information Systems, or security certifications."
@@ -118,8 +119,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Marketing Manager",
         "category": "Business",
-        "min_salary": 55000,
-        "max_salary": 110000,
+        "min_salary": 7200,
+        "max_salary": 21600,
         "description": "Leads marketing campaigns, brand development, customer acquisition, and market research.",
         "required_skills": "Digital Marketing, SEO, Content Strategy, Analytics, Communication",
         "education_requirements": "Bachelor's in Marketing, Business Administration, or Communications."
@@ -127,8 +128,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Business Analyst",
         "category": "Business",
-        "min_salary": 60000,
-        "max_salary": 115000,
+        "min_salary": 6000,
+        "max_salary": 18000,
         "description": "Bridges business needs with technology solutions by analyzing processes and market opportunities.",
         "required_skills": "Business Strategy, Requirement Gathering, SQL, Process Mapping",
         "education_requirements": "Bachelor's degree in Business, Finance, Information Systems, or related field."
@@ -136,8 +137,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Project Manager",
         "category": "Business",
-        "min_salary": 65000,
-        "max_salary": 120000,
+        "min_salary": 8400,
+        "max_salary": 24000,
         "description": "Oversees project lifecycles, cross-functional teams, timelines, and deliverable quality.",
         "required_skills": "Agile, Scrum, Risk Management, Team Leadership, Budgeting",
         "education_requirements": "Bachelor's degree in Business or Management; PMP certification preferred."
@@ -145,8 +146,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Sales Manager",
         "category": "Business",
-        "min_salary": 50000,
-        "max_salary": 105000,
+        "min_salary": 7200,
+        "max_salary": 21600,
         "description": "Drives revenue growth, client acquisition, and client relationship management.",
         "required_skills": "Negotiation, CRM, B2B Sales, Presentation, Relationship Building",
         "education_requirements": "Bachelor's in Business, Marketing, or proven sales leadership track record."
@@ -154,8 +155,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Graphic Designer",
         "category": "Creative",
-        "min_salary": 45000,
-        "max_salary": 85000,
+        "min_salary": 3600,
+        "max_salary": 10800,
         "description": "Creates visually appealing branding, UI designs, print layouts, and digital illustrations.",
         "required_skills": "Figma, Adobe Photoshop, Illustrator, Typography, Visual Arts",
         "education_requirements": "Bachelor's in Graphic Design, Fine Arts, or strong design portfolio."
@@ -163,8 +164,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Content Writer",
         "category": "Creative",
-        "min_salary": 40000,
-        "max_salary": 80000,
+        "min_salary": 3000,
+        "max_salary": 9600,
         "description": "Researches, writes, and edits high-quality articles, web copy, and storytelling content.",
         "required_skills": "Storytelling, Copywriting, SEO Research, Editing, Brand Voice",
         "education_requirements": "Bachelor's in English, Journalism, Communications, or writing portfolio."
@@ -172,8 +173,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Video Producer",
         "category": "Creative",
-        "min_salary": 48000,
-        "max_salary": 95000,
+        "min_salary": 3600,
+        "max_salary": 12000,
         "description": "Directs, shoots, edits, and produces professional videos and visual storytelling projects.",
         "required_skills": "Adobe Premiere Pro, After Effects, Cinematography, Sound Design",
         "education_requirements": "Bachelor's degree in Film, Media Arts, or verified production portfolio."
@@ -181,8 +182,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Doctor / Physician",
         "category": "Science",
-        "min_salary": 130000,
-        "max_salary": 260000,
+        "min_salary": 9600,
+        "max_salary": 30000,
         "description": "Examines patients, diagnoses medical conditions, and directs treatments to restore health.",
         "required_skills": "Clinical Diagnosis, Patient Care, Physiology, Pharmacology, Critical Thinking",
         "education_requirements": "Doctor of Medicine (M.D.) or equivalent professional medical degree and license."
@@ -190,8 +191,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Research Scientist",
         "category": "Science",
-        "min_salary": 65000,
-        "max_salary": 125000,
+        "min_salary": 4800,
+        "max_salary": 14400,
         "description": "Designs and conducts controlled scientific experiments to discover new insights and technologies.",
         "required_skills": "Scientific Method, Laboratory Research, Data Modeling, Technical Writing",
         "education_requirements": "Master's or Ph.D. in Physics, Chemistry, Biology, or related scientific discipline."
@@ -199,8 +200,8 @@ DEFAULT_CAREERS = [
     {
         "title": "Nurse",
         "category": "Science",
-        "min_salary": 55000,
-        "max_salary": 95000,
+        "min_salary": 3600,
+        "max_salary": 8400,
         "description": "Administers compassionate medical care, tracks patient wellness, and supports clinical teams.",
         "required_skills": "Patient Care, Vital Signs, Emergency Response, Pharmacology, Empathy",
         "education_requirements": "Bachelor of Science in Nursing (BSN) and RN license."
@@ -278,9 +279,30 @@ def seed_default_data():
         #    also into a database that was created before the field existed.
         seed_extra_fields(admin_id)
 
+        # 6. Salaries at Cambodian pay levels, for a database created with the first figures.
+        apply_cambodia_salaries()
+
     except Exception as e:
         db.session.rollback()
         print(f"--> [SEED WARNING] Database seeding skipped: {e}")
+
+
+def apply_cambodia_salaries():
+    """Runs once. A salary someone has changed by hand is left as it is."""
+    marker = 'salaries:cambodia-v1'
+    SeedPack.__table__.create(db.engine, checkfirst=True)
+    if SeedPack.query.get(marker):
+        return
+    changed = 0
+    for career in Career.query.all():
+        entry = CAMBODIA_SALARIES.get(career.title)
+        if entry and (career.min_salary, career.max_salary) == entry[:2]:
+            career.min_salary, career.max_salary = entry[2:]
+            changed += 1
+    db.session.add(SeedPack(name=marker))
+    db.session.commit()
+    if changed:
+        print(f"--> [SEED] Set {changed} career salaries to Cambodian pay levels.")
 
 
 def seed_extra_fields(admin_id):

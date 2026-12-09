@@ -413,7 +413,8 @@ def admin_stats():
         career_obj = careers_by_title.get(name)
         avg_salary = None
         if career_obj and career_obj.min_salary and career_obj.max_salary:
-            avg_salary = f"${(career_obj.min_salary + career_obj.max_salary) // 2000}K"
+            # Middle of the yearly range, e.g. "$11.4K"
+            avg_salary = f"${(career_obj.min_salary + career_obj.max_salary) / 2000:.1f}K"
         career_stats.append({
             'name': name,
             'count': count,
